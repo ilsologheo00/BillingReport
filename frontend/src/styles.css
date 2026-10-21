@@ -738,12 +738,23 @@ button:disabled {
 }
 
 /* -- Table scroll wrapper --------------------------------------------------- */
-/* Scopes horizontal overflow to the table itself (tablet width) instead of the
-   whole page. On phones the table switches to a card layout instead (below),
-   so this stops mattering there - but stays harmless as a fallback. */
+/* A bounded-height scroll pane so the header row can genuinely freeze while
+   the body scrolls under it, instead of scrolling away with the page. This is
+   a deliberate choice, not an accident: per the CSS Overflow spec, overflow-x
+   being non-visible forces overflow-y to compute as auto too, no matter what
+   you write for it - so a header position:sticky inside this wrapper always
+   binds to the wrapper as its scrolling ancestor, whether or not the wrapper
+   has a constrained height. Leaving height unconstrained (the old approach)
+   meant the wrapper was a scroll container that itself never scrolled - the
+   page scrolled around it instead, carrying the "stuck" header away with it.
+   Giving it a real max-height and embracing overflow-y: auto makes that same
+   mechanism actually work as a frozen header. On phones the table becomes a
+   card layout (below) where this stops applying. */
 
 .table-scroll {
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1082,6 +1093,13 @@ button:disabled {
 @media (max-width: 600px) {
   .page {
     padding: 18px 16px 40px;
+  }
+
+  /* Cards replace the table below this width - no header row left to freeze,
+     and a nested scroll pane is a fight with the page scroll on touch. */
+  .table-scroll {
+    max-height: none;
+    overflow-y: visible;
   }
 
   .dash-band-inner {
