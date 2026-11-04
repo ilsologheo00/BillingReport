@@ -254,6 +254,10 @@ export function CustomerDetailPage() {
                   <span className="summary-label">{t("common.devices")}</span>
                   <span className="summary-value">{customer.device_count ?? "—"}</span>
                 </div>
+                <div className="card-stat">
+                  <span className="summary-label">{t("common.mobileDevices")}</span>
+                  <span className="summary-value">{customer.mobile_count ?? "—"}</span>
+                </div>
               </div>
 
               <div className="chart-card">

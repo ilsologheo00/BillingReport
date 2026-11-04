@@ -72,6 +72,7 @@ class CustomerSummaryOut(BaseModel):
     line_count: int
     device_count: Optional[int] = None
     sentinelone_count: Optional[int] = None
+    mobile_count: Optional[int] = None
     backup_total_bytes: Optional[Decimal] = None
     backup_used_bytes: Optional[Decimal] = None
     backup_available_bytes: Optional[Decimal] = None
@@ -92,6 +93,7 @@ class CustomerDetailOut(BaseModel):
     margin_pct: Optional[Decimal] = None
     device_count: Optional[int] = None
     sentinelone_count: Optional[int] = None
+    mobile_count: Optional[int] = None
     backup_total_bytes: Optional[Decimal] = None
     backup_used_bytes: Optional[Decimal] = None
     backup_available_bytes: Optional[Decimal] = None
@@ -137,6 +139,7 @@ class NinjaOrgStatOut(BaseModel):
     org_name: str
     device_count: int
     sentinelone_count: int
+    mobile_count: int
     synced_at: datetime
 
     class Config:

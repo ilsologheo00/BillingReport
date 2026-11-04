@@ -52,6 +52,7 @@ function MappingRow({
     <tr>
       <td data-label={t("ninjaMapping.table.org")}>{org.org_name}</td>
       <td data-label={t("common.devices")}>{org.device_count}</td>
+      <td data-label={t("common.mobileDevices")}>{org.mobile_count}</td>
       <td data-label={t("common.sentinelone")}>{org.sentinelone_count}</td>
       <td data-label={t("dashboard.table.customer")}>
         <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} disabled={saving}>
@@ -121,7 +122,7 @@ export function NinjaOneMappingPage() {
         {error && <div className="error-text" role="alert">{error}</div>}
 
         {loading ? (
-          <SkeletonTable rows={5} cols={5} />
+          <SkeletonTable rows={5} cols={6} />
         ) : (
           <div className="table-scroll reveal">
           <table className="data-table">
@@ -129,6 +130,7 @@ export function NinjaOneMappingPage() {
               <tr>
                 <th>{t("ninjaMapping.table.org")}</th>
                 <th>{t("common.devices")}</th>
+                <th>{t("common.mobileDevices")}</th>
                 <th>{t("common.sentinelone")}</th>
                 <th>{t("dashboard.table.customer")}</th>
                 <th>{t("common.actions")}</th>
@@ -140,7 +142,7 @@ export function NinjaOneMappingPage() {
               ))}
               {orgs.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="empty-row">
+                  <td colSpan={6} className="empty-row">
                     {t("ninjaMapping.empty")}
                   </td>
                 </tr>

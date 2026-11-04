@@ -29,6 +29,7 @@ export interface CustomerSummary {
   line_count: number;
   device_count: number | null;
   sentinelone_count: number | null;
+  mobile_count: number | null;
   backup_total_bytes: string | null;
   backup_used_bytes: string | null;
   backup_available_bytes: string | null;
@@ -69,6 +70,7 @@ export interface CustomerDetail {
   margin_pct: string | null;
   device_count: number | null;
   sentinelone_count: number | null;
+  mobile_count: number | null;
   backup_total_bytes: string | null;
   backup_used_bytes: string | null;
   backup_available_bytes: string | null;
@@ -94,6 +96,7 @@ export interface NinjaOrgStat {
   org_name: string;
   device_count: number;
   sentinelone_count: number;
+  mobile_count: number;
   synced_at: string;
 }
 

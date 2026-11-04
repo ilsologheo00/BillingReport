@@ -32,12 +32,23 @@ from app.services.ninjaone.base import NinjaApiError, NinjaOrgStatsDTO
 # these inflated per-customer device_count well above actual agent count.
 _NON_AGENT_NODE_CLASSES = {"VMWARE_VM_GUEST", "VMWARE_VM_HOST"}
 
+# nodeClass values for devices with the NinjaOne mobile agent (phones/tablets,
+# managed as MDM-style endpoints rather than full desktop/server agents).
+# ANDROID and APPLE_IOS confirmed live on this tenant; APPLE_IPADOS is
+# NinjaOne's documented class for iPadOS but hasn't shown up on a real device
+# here yet, so it's included on the strength of the docs alone.
+_MOBILE_NODE_CLASSES = {"ANDROID", "APPLE_IOS", "APPLE_IPADOS"}
+
 
 def _has_agent(device: dict) -> bool:
     node_class = str(device.get("nodeClass", ""))
     if node_class.startswith("NMS_"):
         return False
     return node_class not in _NON_AGENT_NODE_CLASSES
+
+
+def _is_mobile(device: dict) -> bool:
+    return str(device.get("nodeClass", "")) in _MOBILE_NODE_CLASSES
 
 
 class LiveNinjaOneProvider:
@@ -53,11 +64,15 @@ class LiveNinjaOneProvider:
         devices = self._get_all_pages("/v2/devices", after_field="id")
         org_id_by_device_id = {str(d.get("id")): str(d.get("organizationId")) for d in devices}
         device_count_by_org: dict[str, int] = {}
+        mobile_count_by_org: dict[str, int] = {}
         for device in devices:
             if not _has_agent(device):
                 continue
             org_id = str(device.get("organizationId"))
-            device_count_by_org[org_id] = device_count_by_org.get(org_id, 0) + 1
+            if _is_mobile(device):
+                mobile_count_by_org[org_id] = mobile_count_by_org.get(org_id, 0) + 1
+            else:
+                device_count_by_org[org_id] = device_count_by_org.get(org_id, 0) + 1
 
         match = self._settings.ninjaone_sentinelone_match.lower()
         protected_device_ids: set[str] = set()
@@ -83,6 +98,7 @@ class LiveNinjaOneProvider:
                 org_name=org_name,
                 device_count=device_count_by_org.get(org_id, 0),
                 sentinelone_count=sentinelone_count_by_org.get(org_id, 0),
+                mobile_count=mobile_count_by_org.get(org_id, 0),
             ))
         return results
 

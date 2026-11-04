@@ -7,6 +7,7 @@ class NinjaOrgStatsDTO(BaseModel):
     org_name: str
     device_count: int
     sentinelone_count: int
+    mobile_count: int = 0
 
 
 class NinjaApiError(Exception):

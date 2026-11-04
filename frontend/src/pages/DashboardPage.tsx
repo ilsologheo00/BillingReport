@@ -12,7 +12,7 @@ import { CoverageMeter } from "../components/CoverageMeter";
 import { SkeletonStatBar, SkeletonTable } from "../components/Skeleton";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useSync } from "../sync/SyncContext";
-import { CloudIcon, DeviceIcon, ShieldIcon } from "../components/icons";
+import { CloudIcon, DeviceIcon, ShieldIcon, SmartphoneIcon } from "../components/icons";
 import type { CustomerSummary, ReportSummary } from "../api/types";
 
 export function DashboardPage() {
@@ -138,7 +138,7 @@ export function DashboardPage() {
           )}
 
           {loading ? (
-            <SkeletonTable rows={6} cols={10} />
+            <SkeletonTable rows={6} cols={11} />
           ) : (
             <div className="table-scroll reveal">
             <table className="data-table dash-ledger">
@@ -150,6 +150,7 @@ export function DashboardPage() {
                   <th className="num">{t("common.totalPrice")}</th>
                   <th className="num">{t("common.margin")}</th>
                   <th className="num"><DeviceIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("dashboard.table.devices")}</th>
+                  <th className="num"><SmartphoneIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.mobileDevices")}</th>
                   <th className="num"><ShieldIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.sentinelone")}</th>
                   <th className="num"><CloudIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.backupUsedTotal")}</th>
                   <th>{t("dashboard.table.machines")}</th>
@@ -171,6 +172,7 @@ export function DashboardPage() {
                       <MarginBadge margin={c.total_margin} marginPct={c.margin_pct} />
                     </td>
                     <td className="num" data-label={t("dashboard.table.devices")}>{c.device_count ?? "—"}</td>
+                    <td className="num" data-label={t("common.mobileDevices")}>{c.mobile_count ?? "—"}</td>
                     <td className="num" data-label={t("common.sentinelone")}>{c.sentinelone_count ?? "—"}</td>
                     <td className="num" data-label={t("common.backupUsedTotal")}>
                       {c.backup_used_bytes !== null ? (
@@ -195,7 +197,7 @@ export function DashboardPage() {
                 ))}
                 {filteredCustomers.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="empty-row">
+                    <td colSpan={11} className="empty-row">
                       {customers.length === 0 ? t("dashboard.table.empty") : t("dashboard.table.noMatches")}
                     </td>
                   </tr>

@@ -55,6 +55,7 @@ def merge_customers(db: Session, keep_customer_id: int, merge_customer_id: int) 
         keep.ninja_org_name = stat.org_name
         keep.device_count = stat.device_count
         keep.sentinelone_count = stat.sentinelone_count
+        keep.mobile_count = stat.mobile_count
         keep.ninja_synced_at = datetime.utcnow()
     for stat in db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == keep_customer_id).all():
         apply_acronis_stats_to_customer(keep, stat)

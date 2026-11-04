@@ -47,6 +47,7 @@ class Customer(Base):
     ninja_org_name = Column(String, nullable=True)
     device_count = Column(Integer, nullable=True)
     sentinelone_count = Column(Integer, nullable=True)
+    mobile_count = Column(Integer, nullable=True)
     ninja_synced_at = Column(DateTime, nullable=True)
 
     acronis_tenant_name = Column(String, nullable=True)
@@ -152,6 +153,7 @@ class NinjaOrgStat(Base):
     org_name = Column(String, unique=True, nullable=False, index=True)
     device_count = Column(Integer, default=0)
     sentinelone_count = Column(Integer, default=0)
+    mobile_count = Column(Integer, default=0)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
     synced_at = Column(DateTime, default=datetime.utcnow)
 
