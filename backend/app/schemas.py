@@ -138,7 +138,6 @@ class CustomerConsolidationUpdate(BaseModel):
 class NinjaOrgStatOut(BaseModel):
     org_name: str
     device_count: int
-    sentinelone_count: int
     mobile_count: int
     synced_at: datetime
 
@@ -190,3 +189,35 @@ class AcronisTenantMappingUpsert(BaseModel):
 
 class AcronisTenantStandaloneCreate(BaseModel):
     tenant_id: str
+
+
+class SentinelOneSyncLogResponse(BaseModel):
+    id: int
+    started_at: datetime
+    finished_at: Optional[datetime]
+    status: str
+    sites_matched: int
+    sites_unmatched: int
+    error_message: Optional[str]
+
+    class Config:
+        from_attributes = True
+
+
+class SentinelOneOrgStatOut(BaseModel):
+    site_id: str
+    site_name: str
+    protected_count: int
+    synced_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class SentinelOneSiteMappingUpsert(BaseModel):
+    site_id: str
+    customer_id: int
+
+
+class SentinelOneSiteStandaloneCreate(BaseModel):
+    site_id: str

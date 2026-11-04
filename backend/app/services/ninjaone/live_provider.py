@@ -4,17 +4,11 @@ Auth is OAuth2 client_credentials against {ninjaone_token_url}. Organizations
 come from GET /v2/organizations and devices from GET /v2/devices (paginated
 via an "after" cursor on device id) - both verified against a live tenant.
 
-The bulk GET /v2/queries/software endpoint currently 500s on this tenant
-(server-side "DataIntegrityViolationException", reproduced with and without
-query params) - but GET /v2/queries/antivirus-status works fine and is used
-to detect SentinelOne coverage instead of the old per-device software-list
-approach. It returns one row per (deviceId, installed AV product) - a device
-can have more than one row if it has several AV products installed (e.g.
-SentinelOne alongside a still-present Microsoft Defender Antivirus row) - with
-`productState` ("ON"/"OFF") telling active from merely-installed-but-disabled.
-Paginated via a `cursor` object ({name, offset, count}), not a plain cursor
-string like the other endpoints - `cursor.name` is passed back as the
-`cursor` query param for the next page, until offset reaches count.
+SentinelOne coverage used to be inferred here from NinjaOne's installed-
+software data (GET /v2/queries/antivirus-status) - replaced by a direct
+SentinelOne integration (app/services/sentinelone/) that reads real
+protection status instead of guessing from an installed-software list, so
+this provider is device inventory only now.
 """
 
 import time
@@ -62,7 +56,6 @@ class LiveNinjaOneProvider:
         org_name_by_id = {str(org.get("id")): org.get("name", "") for org in orgs}
 
         devices = self._get_all_pages("/v2/devices", after_field="id")
-        org_id_by_device_id = {str(d.get("id")): str(d.get("organizationId")) for d in devices}
         device_count_by_org: dict[str, int] = {}
         mobile_count_by_org: dict[str, int] = {}
         for device in devices:
@@ -74,51 +67,16 @@ class LiveNinjaOneProvider:
             else:
                 device_count_by_org[org_id] = device_count_by_org.get(org_id, 0) + 1
 
-        match = self._settings.ninjaone_sentinelone_match.lower()
-        protected_device_ids: set[str] = set()
-        for item in self._get_antivirus_status():
-            if item.get("productState") != "ON":
-                continue
-            if match not in str(item.get("productName", "")).lower():
-                continue
-            device_id = item.get("deviceId")
-            if device_id is not None:
-                protected_device_ids.add(str(device_id))
-
-        sentinelone_count_by_org: dict[str, int] = {}
-        for device_id in protected_device_ids:
-            org_id = org_id_by_device_id.get(device_id)
-            if org_id is None:
-                continue
-            sentinelone_count_by_org[org_id] = sentinelone_count_by_org.get(org_id, 0) + 1
-
         results = []
         for org_id, org_name in org_name_by_id.items():
             results.append(NinjaOrgStatsDTO(
                 org_name=org_name,
                 device_count=device_count_by_org.get(org_id, 0),
-                sentinelone_count=sentinelone_count_by_org.get(org_id, 0),
                 mobile_count=mobile_count_by_org.get(org_id, 0),
             ))
         return results
 
     # -- internals -----------------------------------------------------
-
-    def _get_antivirus_status(self) -> list[dict]:
-        results: list[dict] = []
-        params: dict = {"pageSize": 1000}
-        while True:
-            data = self._get("/v2/queries/antivirus-status", params)
-            batch = data.get("results", []) if isinstance(data, dict) else []
-            if not batch:
-                break
-            results.extend(batch)
-
-            cursor = data.get("cursor") if isinstance(data, dict) else None
-            if not cursor or cursor.get("offset", 0) >= cursor.get("count", 0):
-                break
-            params = {"pageSize": 1000, "cursor": cursor.get("name")}
-        return results
 
     def _fetch_token(self) -> str:
         now = time.time()

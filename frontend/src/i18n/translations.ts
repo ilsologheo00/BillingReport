@@ -12,6 +12,7 @@ export const translations = {
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "NinjaOne mapping",
     "nav.acronisMapping": "Acronis mapping",
+    "nav.sentinelOneMapping": "SentinelOne mapping",
     "nav.darkMode": "Dark mode",
     "nav.lightMode": "Light mode",
     "nav.signOut": "Sign out",
@@ -101,6 +102,10 @@ export const translations = {
     "acronisMapping.table.tenant": "Acronis tenant",
     "acronisMapping.empty": "No unmapped tenants — everything is matched.",
 
+    "sentinelOneMapping.title": "Map SentinelOne sites",
+    "sentinelOneMapping.table.site": "SentinelOne site",
+    "sentinelOneMapping.empty": "No unmapped sites — everything is matched.",
+
     "sync.lastSynced": "Last synced: {date} ({status})",
     "sync.lastSyncedMatch": "Last synced: {date} ({status}, {matched} matched / {unmatched} unmatched)",
     "sync.never": "Never synced",
@@ -121,6 +126,7 @@ export const translations = {
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "Mappatura NinjaOne",
     "nav.acronisMapping": "Mappatura Acronis",
+    "nav.sentinelOneMapping": "Mappatura SentinelOne",
     "nav.darkMode": "Modalità scura",
     "nav.lightMode": "Modalità chiara",
     "nav.signOut": "Esci",
@@ -209,6 +215,10 @@ export const translations = {
     "acronisMapping.title": "Mappa tenant Acronis",
     "acronisMapping.table.tenant": "Tenant Acronis",
     "acronisMapping.empty": "Nessun tenant da mappare — tutto è già associato.",
+
+    "sentinelOneMapping.title": "Mappa siti SentinelOne",
+    "sentinelOneMapping.table.site": "Sito SentinelOne",
+    "sentinelOneMapping.empty": "Nessun sito da mappare — tutto è già associato.",
 
     "sync.lastSynced": "Ultima sincronizzazione: {date} ({status})",
     "sync.lastSyncedMatch": "Ultima sincronizzazione: {date} ({status}, {matched} associati / {unmatched} non associati)",

@@ -1,7 +1,7 @@
 import { useSync } from "../sync/SyncContext";
 import { useLanguage } from "../i18n/LanguageContext";
 import { RefreshIcon } from "./icons";
-import type { AcronisSyncLog, NinjaSyncLog, SyncLog } from "../api/types";
+import type { AcronisSyncLog, NinjaSyncLog, SentinelOneSyncLog, SyncLog } from "../api/types";
 
 function statusDot(lastSync: { status: string } | null): "none" | "success" | "failed" | "running" {
   if (lastSync === null) return "none";
@@ -34,7 +34,7 @@ function SyncItem({
 
 export function SyncSidebarSection() {
   const { t, lang } = useLanguage();
-  const { ion, ninjaone, acronis } = useSync();
+  const { ion, ninjaone, acronis, sentinelone } = useSync();
 
   function tooltipFor(lastSync: SyncLog | null): string {
     if (!lastSync) return t("sync.never");
@@ -44,7 +44,11 @@ export function SyncSidebarSection() {
     });
   }
 
-  function tooltipForMatch(lastSync: NinjaSyncLog | AcronisSyncLog | null, matched: number, unmatched: number): string {
+  function tooltipForMatch(
+    lastSync: NinjaSyncLog | AcronisSyncLog | SentinelOneSyncLog | null,
+    matched: number,
+    unmatched: number
+  ): string {
     if (!lastSync) return t("sync.never");
     return t("sync.lastSyncedMatch", {
       date: new Date(lastSync.started_at).toLocaleString(lang),
@@ -72,8 +76,15 @@ export function SyncSidebarSection() {
         tooltip={tooltipForMatch(acronis.lastSync, acronis.lastSync?.tenants_matched ?? 0, acronis.lastSync?.tenants_unmatched ?? 0)}
         onClick={acronis.sync}
       />
-      {(ion.error || ninjaone.error || acronis.error) && (
-        <span className="error-text small" role="alert">{ion.error || ninjaone.error || acronis.error}</span>
+      <SyncItem
+        label="SentinelOne"
+        syncing={sentinelone.syncing}
+        lastSync={sentinelone.lastSync}
+        tooltip={tooltipForMatch(sentinelone.lastSync, sentinelone.lastSync?.sites_matched ?? 0, sentinelone.lastSync?.sites_unmatched ?? 0)}
+        onClick={sentinelone.sync}
+      />
+      {(ion.error || ninjaone.error || acronis.error || sentinelone.error) && (
+        <span className="error-text small" role="alert">{ion.error || ninjaone.error || acronis.error || sentinelone.error}</span>
       )}
     </div>
   );

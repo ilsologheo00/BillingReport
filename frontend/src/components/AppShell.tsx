@@ -4,7 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "../theme/ThemeContext";
 import { useLanguage } from "../i18n/LanguageContext";
 import { SyncSidebarSection } from "./SyncSidebarSection";
-import { CloudIcon, DashboardIcon, GlobeIcon, MapIcon, MoonIcon, SignOutIcon, SunIcon } from "./icons";
+import { CloudIcon, DashboardIcon, GlobeIcon, MapIcon, MoonIcon, ShieldIcon, SignOutIcon, SunIcon } from "./icons";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { logout } = useAuth();
@@ -31,6 +31,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavLink to="/acronis-mapping" className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}>
             <CloudIcon />
             {t("nav.acronisMapping")}
+          </NavLink>
+          <NavLink to="/sentinelone-mapping" className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}>
+            <ShieldIcon />
+            {t("nav.sentinelOneMapping")}
           </NavLink>
         </nav>
 

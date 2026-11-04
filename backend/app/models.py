@@ -46,9 +46,12 @@ class Customer(Base):
 
     ninja_org_name = Column(String, nullable=True)
     device_count = Column(Integer, nullable=True)
-    sentinelone_count = Column(Integer, nullable=True)
     mobile_count = Column(Integer, nullable=True)
     ninja_synced_at = Column(DateTime, nullable=True)
+
+    sentinelone_site_name = Column(String, nullable=True)
+    sentinelone_count = Column(Integer, nullable=True)
+    sentinelone_synced_at = Column(DateTime, nullable=True)
 
     acronis_tenant_name = Column(String, nullable=True)
     backup_total_bytes = Column(Numeric(20, 0), nullable=True)
@@ -152,7 +155,6 @@ class NinjaOrgStat(Base):
     id = Column(Integer, primary_key=True)
     org_name = Column(String, unique=True, nullable=False, index=True)
     device_count = Column(Integer, default=0)
-    sentinelone_count = Column(Integer, default=0)
     mobile_count = Column(Integer, default=0)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
     synced_at = Column(DateTime, default=datetime.utcnow)
@@ -191,6 +193,38 @@ class AcronisOrgStat(Base):
     backup_mailboxes_count = Column(Integer, default=0)
     dr_storage_total_bytes = Column(Numeric(20, 0), nullable=True)
     dr_storage_used_bytes = Column(Numeric(20, 0), default=0)
+    customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
+    synced_at = Column(DateTime, default=datetime.utcnow)
+
+    customer = relationship("Customer")
+
+
+class SentinelOneSyncLog(Base):
+    __tablename__ = "sentinelone_sync_logs"
+
+    id = Column(Integer, primary_key=True)
+    started_at = Column(DateTime, default=datetime.utcnow)
+    finished_at = Column(DateTime, nullable=True)
+    status = Column(String, default="running")  # running | success | failed
+    sites_matched = Column(Integer, default=0)
+    sites_unmatched = Column(Integer, default=0)
+    error_message = Column(Text, nullable=True)
+
+
+class SentinelOneOrgStat(Base):
+    """Latest per-site protected-device counts from SentinelOne, plus the
+    customer it's linked to (via automatic name matching or a manual
+    mapping). Kept for every site SentinelOne returns, matched or not, so
+    unmatched sites can be shown for manual mapping without re-hitting the
+    API. Keyed by the site's own id (stable) rather than its name, same as
+    AcronisOrgStat.tenant_id - a site could in principle be renamed."""
+
+    __tablename__ = "sentinelone_org_stats"
+
+    id = Column(Integer, primary_key=True)
+    site_id = Column(String, unique=True, nullable=False, index=True)
+    site_name = Column(String, nullable=False)
+    protected_count = Column(Integer, default=0)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
     synced_at = Column(DateTime, default=datetime.utcnow)
 

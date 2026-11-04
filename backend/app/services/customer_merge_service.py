@@ -2,8 +2,9 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.models import AcronisOrgStat, Customer, LicenseLine, NinjaOrgStat, SellPrice
+from app.models import AcronisOrgStat, Customer, LicenseLine, NinjaOrgStat, SellPrice, SentinelOneOrgStat
 from app.services.acronis_sync_service import apply_acronis_stats_to_customer
+from app.services.sentinelone_sync_service import apply_sentinelone_stats_to_customer
 
 
 def merge_customers(db: Session, keep_customer_id: int, merge_customer_id: int) -> Customer:
@@ -47,18 +48,23 @@ def merge_customers(db: Session, keep_customer_id: int, merge_customer_id: int) 
     db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == merge_customer_id).update(
         {"customer_id": keep_customer_id}
     )
+    db.query(SentinelOneOrgStat).filter(SentinelOneOrgStat.customer_id == merge_customer_id).update(
+        {"customer_id": keep_customer_id}
+    )
     db.flush()
 
-    # Recompute the surviving customer's NinjaOne/Acronis-derived fields from
-    # whichever stat rows now point at it (its own, plus any just moved over).
+    # Recompute the surviving customer's NinjaOne/Acronis/SentinelOne-derived
+    # fields from whichever stat rows now point at it (its own, plus any just
+    # moved over).
     for stat in db.query(NinjaOrgStat).filter(NinjaOrgStat.customer_id == keep_customer_id).all():
         keep.ninja_org_name = stat.org_name
         keep.device_count = stat.device_count
-        keep.sentinelone_count = stat.sentinelone_count
         keep.mobile_count = stat.mobile_count
         keep.ninja_synced_at = datetime.utcnow()
     for stat in db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == keep_customer_id).all():
         apply_acronis_stats_to_customer(keep, stat)
+    for stat in db.query(SentinelOneOrgStat).filter(SentinelOneOrgStat.customer_id == keep_customer_id).all():
+        apply_sentinelone_stats_to_customer(keep, stat)
 
     db.delete(merge)
     db.commit()

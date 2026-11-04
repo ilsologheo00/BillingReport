@@ -36,7 +36,6 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
                 org_rows[stat.org_name] = row
 
             row.device_count = stat.device_count
-            row.sentinelone_count = stat.sentinelone_count
             row.mobile_count = stat.mobile_count
             row.synced_at = datetime.utcnow()
 
@@ -60,7 +59,6 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
                 continue
             customer.ninja_org_name = stat.org_name
             customer.device_count = stat.device_count
-            customer.sentinelone_count = stat.sentinelone_count
             customer.mobile_count = stat.mobile_count
             customer.ninja_synced_at = datetime.utcnow()
             matched += 1
@@ -111,7 +109,6 @@ def create_standalone_customer_for_org(db: Session, org_name: str) -> NinjaOrgSt
 
     customer.ninja_org_name = row.org_name
     customer.device_count = row.device_count
-    customer.sentinelone_count = row.sentinelone_count
     customer.mobile_count = row.mobile_count
     customer.ninja_synced_at = datetime.utcnow()
 
@@ -134,7 +131,6 @@ def set_org_mapping(db: Session, org_name: str, customer_id: int | None) -> Ninj
             raise ValueError(f"Unknown customer id: {customer_id}")
         customer.ninja_org_name = row.org_name
         customer.device_count = row.device_count
-        customer.sentinelone_count = row.sentinelone_count
         customer.mobile_count = row.mobile_count
         customer.ninja_synced_at = datetime.utcnow()
 

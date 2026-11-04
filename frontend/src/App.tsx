@@ -9,6 +9,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { CustomerDetailPage } from "./pages/CustomerDetailPage";
 import { NinjaOneMappingPage } from "./pages/NinjaOneMappingPage";
 import { AcronisMappingPage } from "./pages/AcronisMappingPage";
+import { SentinelOneMappingPage } from "./pages/SentinelOneMappingPage";
 
 export default function App() {
   return (
@@ -48,6 +49,14 @@ export default function App() {
                   element={
                     <RequireAuth>
                       <AcronisMappingPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/sentinelone-mapping"
+                  element={
+                    <RequireAuth>
+                      <SentinelOneMappingPage />
                     </RequireAuth>
                   }
                 />

@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { getSyncStatus, triggerSync } from "../api/sync";
 import { getNinjaOneSyncStatus, triggerNinjaOneSync } from "../api/ninjaone";
 import { getAcronisSyncStatus, triggerAcronisSync } from "../api/acronis";
+import { getSentinelOneSyncStatus, triggerSentinelOneSync } from "../api/sentinelone";
 import { useLanguage } from "../i18n/LanguageContext";
-import type { AcronisSyncLog, NinjaSyncLog, SyncLog } from "../api/types";
+import type { AcronisSyncLog, NinjaSyncLog, SentinelOneSyncLog, SyncLog } from "../api/types";
 
 interface SyncSlice<T> {
   lastSync: T | null;
@@ -16,6 +17,7 @@ interface SyncContextValue {
   ion: SyncSlice<SyncLog>;
   ninjaone: SyncSlice<NinjaSyncLog>;
   acronis: SyncSlice<AcronisSyncLog>;
+  sentinelone: SyncSlice<SentinelOneSyncLog>;
   /** Bumped after every successful sync, so pages can watch it to know when to refetch their own data. */
   version: number;
 }
@@ -64,10 +66,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const ion = useSyncSlice(getSyncStatus, triggerSync, bump);
   const ninjaone = useSyncSlice(getNinjaOneSyncStatus, triggerNinjaOneSync, bump);
   const acronis = useSyncSlice(getAcronisSyncStatus, triggerAcronisSync, bump);
+  const sentinelone = useSyncSlice(getSentinelOneSyncStatus, triggerSentinelOneSync, bump);
 
   const value = useMemo<SyncContextValue>(
-    () => ({ ion, ninjaone, acronis, version }),
-    [ion, ninjaone, acronis, version]
+    () => ({ ion, ninjaone, acronis, sentinelone, version }),
+    [ion, ninjaone, acronis, sentinelone, version]
   );
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

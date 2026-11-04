@@ -95,7 +95,6 @@ export interface ReportSummary {
 export interface NinjaOrgStat {
   org_name: string;
   device_count: number;
-  sentinelone_count: number;
   mobile_count: number;
   synced_at: string;
 }
@@ -119,5 +118,22 @@ export interface AcronisOrgStat {
   backup_workstation_count: number;
   backup_vm_count: number;
   backup_mailboxes_count: number;
+  synced_at: string;
+}
+
+export interface SentinelOneSyncLog {
+  id: number;
+  started_at: string;
+  finished_at: string | null;
+  status: "running" | "success" | "failed";
+  sites_matched: number;
+  sites_unmatched: number;
+  error_message: string | null;
+}
+
+export interface SentinelOneOrgStat {
+  site_id: string;
+  site_name: string;
+  protected_count: number;
   synced_at: string;
 }
