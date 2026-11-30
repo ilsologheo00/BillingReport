@@ -26,10 +26,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       account,
       ready,
-      signIn: async () => {
-        const acc = await signInWithMicrosoft();
-        setAccount(acc);
-      },
+      // Navigates the whole page away to Microsoft - this never resolves in
+      // the normal case (the browser leaves before the promise settles).
+      signIn: () => signInWithMicrosoft(),
       signOut: async () => {
         await signOutOfMicrosoft();
         setAccount(null);

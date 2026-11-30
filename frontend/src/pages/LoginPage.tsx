@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export function LoginPage() {
   const { account, ready, signIn } = useAuth();
   const { t } = useLanguage();
-  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -18,12 +17,12 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
+      // Navigates away to Microsoft - only returns here if that failed to
+      // even start (e.g. bad config), never on a normal successful sign-in.
       await signIn();
-      navigate("/");
     } catch (err) {
       console.error("Microsoft sign-in failed:", err);
       setError(err instanceof Error ? `${t("login.invalid")} (${err.message})` : t("login.invalid"));
-    } finally {
       setSubmitting(false);
     }
   }

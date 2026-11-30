@@ -17,9 +17,20 @@ export const msalInstance = new PublicClientApplication({
 
 let initialized: Promise<void> | null = null;
 
+// Full-page redirect instead of a popup: more robust in corporate/managed
+// browsers, where extensions or window-opener restrictions can stop MSAL's
+// popup monitor from ever detecting the response and closing the popup -
+// which otherwise leaves the user staring at our own login page loaded
+// inside the popup instead of Microsoft's. handleRedirectPromise() picks up
+// the response when Microsoft sends the browser back here.
 export function ensureMsalInitialized(): Promise<void> {
   if (!initialized) {
-    initialized = msalInstance.initialize();
+    initialized = msalInstance.initialize().then(async () => {
+      const result = await msalInstance.handleRedirectPromise();
+      if (result?.account) {
+        msalInstance.setActiveAccount(result.account);
+      }
+    });
   }
   return initialized;
 }
@@ -28,20 +39,15 @@ function activeAccount(): AccountInfo | null {
   return msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0] ?? null;
 }
 
-export async function signInWithMicrosoft(): Promise<AccountInfo> {
+export async function signInWithMicrosoft(): Promise<void> {
   await ensureMsalInitialized();
-  const result = await msalInstance.loginPopup({ scopes: [apiScope] });
-  msalInstance.setActiveAccount(result.account);
-  return result.account;
+  await msalInstance.loginRedirect({ scopes: [apiScope] });
 }
 
 export async function signOutOfMicrosoft(): Promise<void> {
   await ensureMsalInitialized();
   const account = activeAccount();
-  await msalInstance.logoutPopup({ account }).catch(() => {
-    // the popup can be blocked or closed by the user - the local cache is
-    // cleared below regardless, which is enough to treat the app as signed out
-  });
+  await msalInstance.logoutRedirect({ account });
 }
 
 export function getActiveAccount(): AccountInfo | null {
@@ -58,8 +64,7 @@ export async function getAccessToken(): Promise<string | null> {
     return result.accessToken;
   } catch (err) {
     if (err instanceof InteractionRequiredAuthError) {
-      const result = await msalInstance.acquireTokenPopup({ scopes: [apiScope], account });
-      return result.accessToken;
+      await msalInstance.acquireTokenRedirect({ scopes: [apiScope], account });
     }
     return null;
   }
