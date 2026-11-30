@@ -13,6 +13,10 @@ export function getUnmappedTenants(): Promise<AcronisOrgStat[]> {
   return apiFetch<AcronisOrgStat[]>("/api/acronis/unmapped");
 }
 
+export function getAllTenants(): Promise<AcronisOrgStat[]> {
+  return apiFetch<AcronisOrgStat[]>("/api/acronis/tenants");
+}
+
 export function saveTenantMapping(tenantId: string, customerId: number): Promise<AcronisOrgStat> {
   return apiFetch<AcronisOrgStat>("/api/acronis/mapping", {
     method: "POST",

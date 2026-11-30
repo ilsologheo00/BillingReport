@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import NinjaSyncLog, User
+from app.models import NinjaSyncLog
 from app.schemas import NinjaOrgMappingUpsert, NinjaOrgStandaloneCreate, NinjaOrgStatOut, NinjaSyncLogResponse
 from app.security import get_current_user
 from app.services.ninjaone.base import NinjaOneProvider
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/ninjaone", tags=["ninjaone"])
 @router.post("/sync", response_model=NinjaSyncLogResponse)
 def trigger_ninjaone_sync(
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
     provider: NinjaOneProvider = Depends(get_ninjaone_provider),
 ):
     log = ninjaone_sync_all(db, provider)
@@ -30,7 +30,7 @@ def trigger_ninjaone_sync(
 
 
 @router.get("/sync/status", response_model=NinjaSyncLogResponse)
-def ninjaone_sync_status(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def ninjaone_sync_status(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
     log = db.query(NinjaSyncLog).order_by(NinjaSyncLog.started_at.desc()).first()
     if log is None:
         raise HTTPException(status_code=404, detail="No NinjaOne sync has run yet")
@@ -38,7 +38,7 @@ def ninjaone_sync_status(db: Session = Depends(get_db), _user: User = Depends(ge
 
 
 @router.get("/unmapped", response_model=list[NinjaOrgStatOut])
-def list_unmapped_orgs(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def list_unmapped_orgs(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
     return get_unmapped_orgs(db)
 
 
@@ -46,7 +46,7 @@ def list_unmapped_orgs(db: Session = Depends(get_db), _user: User = Depends(get_
 def upsert_org_mapping(
     payload: NinjaOrgMappingUpsert,
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
 ):
     try:
         return set_org_mapping(db, payload.org_name, payload.customer_id)
@@ -58,7 +58,7 @@ def upsert_org_mapping(
 def create_standalone_customer(
     payload: NinjaOrgStandaloneCreate,
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
 ):
     try:
         return create_standalone_customer_for_org(db, payload.org_name)

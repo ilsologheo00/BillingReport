@@ -2,16 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Customer, LicenseLine, PurchaseOrder, SellPrice, User
+from app.models import Customer, CustomerMergeLog, LicenseLine, PurchaseOrder, SellPrice
 from app.schemas import (
     CustomerConsolidationUpdate,
     CustomerDetailOut,
+    CustomerMergeLogOut,
     CustomerMergeRequest,
     CustomerSummaryOut,
     LicenseLineOut,
 )
 from app.security import get_current_user
-from app.services.customer_merge_service import merge_customers
+from app.services.customer_merge_service import merge_customers, undo_merge
 from app.services.margin_service import (
     aggregate_totals,
     is_customer_empty,
@@ -36,7 +37,7 @@ def _dr_storage_available_bytes(customer: Customer):
 
 
 @router.get("", response_model=list[CustomerSummaryOut])
-def list_customers(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def list_customers(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
     customers = db.query(Customer).order_by(Customer.name).all()
     prices = sell_price_lookup(db.query(SellPrice).all())
 
@@ -82,6 +83,13 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
     )
     margins = [line_margin(line, prices.get((customer_id, line.sku))) for line in customer.license_lines]
     totals = aggregate_totals(margins)
+
+    merge_logs = (
+        db.query(CustomerMergeLog)
+        .filter(CustomerMergeLog.keep_customer_id == customer_id, CustomerMergeLog.undone_at.is_(None))
+        .order_by(CustomerMergeLog.merged_at.desc())
+        .all()
+    )
 
     line_outs = [
         LicenseLineOut(
@@ -129,11 +137,15 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
         dr_storage_used_bytes=customer.dr_storage_used_bytes,
         dr_storage_available_bytes=_dr_storage_available_bytes(customer),
         consolidate_license_lines=customer.consolidate_license_lines is not False,
+        merge_history=[
+            CustomerMergeLogOut(id=log.id, merged_customer_name=log.merged_customer_name, merged_at=log.merged_at)
+            for log in merge_logs
+        ],
     )
 
 
 @router.get("/{customer_id}", response_model=CustomerDetailOut)
-def get_customer(customer_id: int, db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def get_customer(customer_id: int, db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
     return _customer_detail(db, customer_id)
 
 
@@ -141,7 +153,7 @@ def get_customer(customer_id: int, db: Session = Depends(get_db), _user: User = 
 def merge_customer(
     payload: CustomerMergeRequest,
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
 ):
     try:
         merge_customers(db, payload.keep_customer_id, payload.merge_customer_id)
@@ -150,12 +162,25 @@ def merge_customer(
     return _customer_detail(db, payload.keep_customer_id)
 
 
+@router.post("/merge-logs/{merge_log_id}/undo", response_model=CustomerDetailOut)
+def undo_customer_merge(
+    merge_log_id: int,
+    db: Session = Depends(get_db),
+    _user: dict = Depends(get_current_user),
+):
+    try:
+        restored = undo_merge(db, merge_log_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return _customer_detail(db, restored.id)
+
+
 @router.put("/{customer_id}/consolidation", response_model=CustomerDetailOut)
 def set_consolidation(
     customer_id: int,
     payload: CustomerConsolidationUpdate,
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
 ):
     customer = db.query(Customer).filter(Customer.id == customer_id).first()
     if customer is None:

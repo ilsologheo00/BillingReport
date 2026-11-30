@@ -20,6 +20,12 @@ export function mergeCustomers(keepCustomerId: number, mergeCustomerId: number):
   });
 }
 
+export function undoMerge(mergeLogId: number): Promise<CustomerDetail> {
+  return apiFetch<CustomerDetail>(`/api/customers/merge-logs/${mergeLogId}/undo`, {
+    method: "POST",
+  });
+}
+
 export function setConsolidation(customerId: number, consolidate: boolean): Promise<CustomerDetail> {
   return apiFetch<CustomerDetail>(`/api/customers/${customerId}/consolidation`, {
     method: "PUT",

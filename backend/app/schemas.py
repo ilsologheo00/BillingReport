@@ -5,16 +5,6 @@ from typing import Optional
 from pydantic import BaseModel
 
 
-class LoginRequest(BaseModel):
-    username: str
-    password: str
-
-
-class LoginResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-
-
 class SyncLogResponse(BaseModel):
     id: int
     started_at: datetime
@@ -82,6 +72,15 @@ class CustomerSummaryOut(BaseModel):
     backup_mailboxes_count: Optional[int] = None
 
 
+class CustomerMergeLogOut(BaseModel):
+    id: int
+    merged_customer_name: str
+    merged_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class CustomerDetailOut(BaseModel):
     id: int
     name: str
@@ -105,6 +104,7 @@ class CustomerDetailOut(BaseModel):
     dr_storage_used_bytes: Optional[Decimal] = None
     dr_storage_available_bytes: Optional[Decimal] = None
     consolidate_license_lines: bool = True
+    merge_history: list[CustomerMergeLogOut] = []
 
 
 class ReportSummaryOut(BaseModel):
@@ -177,6 +177,8 @@ class AcronisOrgStatOut(BaseModel):
     backup_vm_count: int
     backup_mailboxes_count: int
     synced_at: datetime
+    customer_id: Optional[int] = None
+    customer_name: Optional[str] = None
 
     class Config:
         from_attributes = True

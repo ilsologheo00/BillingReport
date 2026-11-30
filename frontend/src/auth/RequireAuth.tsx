@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { token } = useAuth();
-  if (!token) {
+  const { account, ready } = useAuth();
+  if (!ready) {
+    return null;
+  }
+  if (!account) {
     return <Navigate to="/login" replace />;
   }
   return <>{children}</>;

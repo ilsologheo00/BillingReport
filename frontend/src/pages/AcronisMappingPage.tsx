@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCustomers } from "../api/customers";
-import { createStandaloneCustomer, getUnmappedTenants, saveTenantMapping } from "../api/acronis";
+import { createStandaloneCustomer, getAllTenants, getUnmappedTenants, saveTenantMapping } from "../api/acronis";
 import { AppShell } from "../components/AppShell";
 import { BytesCell } from "../components/BytesCell";
 import { MachineBreakdownCell } from "../components/MachineBreakdownCell";
@@ -12,11 +12,13 @@ import type { AcronisOrgStat, CustomerSummary } from "../api/types";
 function MappingRow({
   tenant,
   customers,
-  onMapped,
+  showCurrentCustomer,
+  onSaved,
 }: {
   tenant: AcronisOrgStat;
   customers: CustomerSummary[];
-  onMapped: (tenantId: string) => void;
+  showCurrentCustomer: boolean;
+  onSaved: (updated: AcronisOrgStat) => void;
 }) {
   const { t } = useLanguage();
   const [customerId, setCustomerId] = useState("");
@@ -28,8 +30,7 @@ function MappingRow({
     setSaving(true);
     setError(null);
     try {
-      await saveTenantMapping(tenant.tenant_id, Number(customerId));
-      onMapped(tenant.tenant_id);
+      onSaved(await saveTenantMapping(tenant.tenant_id, Number(customerId)));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.failedToSaveMapping"));
     } finally {
@@ -41,8 +42,7 @@ function MappingRow({
     setSaving(true);
     setError(null);
     try {
-      await createStandaloneCustomer(tenant.tenant_id);
-      onMapped(tenant.tenant_id);
+      onSaved(await createStandaloneCustomer(tenant.tenant_id));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.failedToSaveMapping"));
     } finally {
@@ -53,6 +53,9 @@ function MappingRow({
   return (
     <tr>
       <td data-label={t("acronisMapping.table.tenant")}>{tenant.tenant_name}</td>
+      {showCurrentCustomer && (
+        <td data-label={t("acronisMapping.table.currentCustomer")}>{tenant.customer_name ?? "—"}</td>
+      )}
       <td data-label={t("common.backupUsedTotal")}>
         <BytesCell value={tenant.backup_used_bytes} /> / <BytesCell value={tenant.backup_total_bytes} />
       </td>
@@ -94,6 +97,10 @@ export function AcronisMappingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [showAll, setShowAll] = useState(false);
+  const [allTenants, setAllTenants] = useState<AcronisOrgStat[]>([]);
+  const [loadingAll, setLoadingAll] = useState(false);
+
   async function refresh() {
     setLoading(true);
     setError(null);
@@ -113,8 +120,25 @@ export function AcronisMappingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function loadAllTenants() {
+    setShowAll(true);
+    if (allTenants.length > 0) return;
+    setLoadingAll(true);
+    try {
+      setAllTenants(await getAllTenants());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.failedToLoadData"));
+    } finally {
+      setLoadingAll(false);
+    }
+  }
+
   function handleMapped(tenantId: string) {
     setTenants((prev) => prev.filter((tenant) => tenant.tenant_id !== tenantId));
+  }
+
+  function handleRemapped(updated: AcronisOrgStat) {
+    setAllTenants((prev) => prev.map((tenant) => (tenant.tenant_id === updated.tenant_id ? updated : tenant)));
   }
 
   return (
@@ -148,7 +172,13 @@ export function AcronisMappingPage() {
             </thead>
             <tbody>
               {tenants.map((tenant) => (
-                <MappingRow key={tenant.tenant_id} tenant={tenant} customers={customers} onMapped={handleMapped} />
+                <MappingRow
+                  key={tenant.tenant_id}
+                  tenant={tenant}
+                  customers={customers}
+                  showCurrentCustomer={false}
+                  onSaved={() => handleMapped(tenant.tenant_id)}
+                />
               ))}
               {tenants.length === 0 && (
                 <tr>
@@ -160,6 +190,47 @@ export function AcronisMappingPage() {
             </tbody>
           </table>
           </div>
+        )}
+
+        {!showAll ? (
+          <button className="link-button" onClick={loadAllTenants}>
+            {t("acronisMapping.showAll")}
+          </button>
+        ) : (
+          <>
+            <h2>{t("acronisMapping.allTenants.title")}</h2>
+            <p className="subtitle">{t("acronisMapping.allTenants.hint")}</p>
+            {loadingAll ? (
+              <SkeletonTable rows={5} cols={7} />
+            ) : (
+              <div className="table-scroll reveal">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t("acronisMapping.table.tenant")}</th>
+                    <th>{t("acronisMapping.table.currentCustomer")}</th>
+                    <th>{t("common.backupUsedTotal")}</th>
+                    <th>{t("common.machines")}</th>
+                    <th>{t("common.mailboxes")}</th>
+                    <th>{t("dashboard.table.customer")}</th>
+                    <th>{t("common.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {allTenants.map((tenant) => (
+                    <MappingRow
+                      key={tenant.tenant_id}
+                      tenant={tenant}
+                      customers={customers}
+                      showCurrentCustomer
+                      onSaved={handleRemapped}
+                    />
+                  ))}
+                </tbody>
+              </table>
+              </div>
+            )}
+          </>
         )}
       </div>
     </AppShell>

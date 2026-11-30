@@ -7,7 +7,7 @@ import { SyncSidebarSection } from "./SyncSidebarSection";
 import { CloudIcon, DashboardIcon, GlobeIcon, MapIcon, MoonIcon, ShieldIcon, SignOutIcon, SunIcon } from "./icons";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { logout } = useAuth();
+  const { signOut } = useAuth();
   const { theme, toggle } = useTheme();
   const { t, toggle: toggleLang } = useLanguage();
 
@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {theme === "light" ? <MoonIcon /> : <SunIcon />}
             {theme === "light" ? t("nav.darkMode") : t("nav.lightMode")}
           </button>
-          <button className="sidebar-link" onClick={logout}>
+          <button className="sidebar-link" onClick={() => void signOut()}>
             <SignOutIcon />
             {t("nav.signOut")}
           </button>

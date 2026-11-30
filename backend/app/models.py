@@ -17,15 +17,6 @@ from sqlalchemy.orm import relationship
 from app.database import Base
 
 
-class User(Base):
-    __tablename__ = "users"
-
-    id = Column(Integer, primary_key=True)
-    username = Column(String, unique=True, nullable=False, index=True)
-    hashed_password = Column(String, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-
 class Customer(Base):
     __tablename__ = "customers"
 
@@ -118,6 +109,23 @@ class PurchaseOrder(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     license_line = relationship("LicenseLine", back_populates="purchase_order")
+
+
+class CustomerMergeLog(Base):
+    """Snapshot of a merge_customers() call, letting it be undone later via
+    undo_merge(). The merged-away Customer row is hard-deleted at merge time,
+    so this is the only record of what it looked like and which rows moved."""
+
+    __tablename__ = "customer_merge_logs"
+
+    id = Column(Integer, primary_key=True)
+    merged_at = Column(DateTime, default=datetime.utcnow)
+    keep_customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False, index=True)
+    merged_customer_name = Column(String, nullable=False)
+    snapshot = Column(Text, nullable=False)
+    undone_at = Column(DateTime, nullable=True)
+
+    keep_customer = relationship("Customer")
 
 
 class SyncLog(Base):

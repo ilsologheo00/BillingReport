@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getCustomer, getCustomers, mergeCustomers, setConsolidation } from "../api/customers";
+import { getCustomer, getCustomers, mergeCustomers, setConsolidation, undoMerge } from "../api/customers";
 import { updatePrice } from "../api/prices";
 import { updatePurchaseOrder } from "../api/purchaseOrders";
 import { AppShell } from "../components/AppShell";
@@ -60,6 +60,50 @@ function MergeControl({ customer, onMerged }: { customer: CustomerDetail; onMerg
       <button onClick={merge} disabled={merging || !otherId}>
         {merging ? t("customerDetail.merge.merging") : t("customerDetail.merge.button")}
       </button>
+      {error && <span className="error-text small" role="alert">{error}</span>}
+    </div>
+  );
+}
+
+function MergeHistory({ customer, onUndone }: { customer: CustomerDetail; onUndone: (restoredName: string) => void }) {
+  const { t, lang } = useLanguage();
+  const [undoingId, setUndoingId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (customer.merge_history.length === 0) return null;
+
+  async function undo(logId: number, mergedName: string) {
+    if (!window.confirm(t("customerDetail.mergeHistory.confirm", { name: mergedName }))) return;
+    setUndoingId(logId);
+    setError(null);
+    try {
+      const restored = await undoMerge(logId);
+      onUndone(restored.name);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("customerDetail.failedToSave"));
+    } finally {
+      setUndoingId(null);
+    }
+  }
+
+  return (
+    <div className="merge-history reveal">
+      <span className="merge-history-label">{t("customerDetail.mergeHistory.label")}</span>
+      <ul>
+        {customer.merge_history.map((log) => (
+          <li key={log.id}>
+            <span>
+              {t("customerDetail.mergeHistory.entry", {
+                name: log.merged_customer_name,
+                date: new Date(log.merged_at).toLocaleString(lang),
+              })}
+            </span>
+            <button onClick={() => undo(log.id, log.merged_customer_name)} disabled={undoingId === log.id}>
+              {undoingId === log.id ? t("customerDetail.mergeHistory.undoing") : t("customerDetail.mergeHistory.undo")}
+            </button>
+          </li>
+        ))}
+      </ul>
       {error && <span className="error-text small" role="alert">{error}</span>}
     </div>
   );
@@ -187,6 +231,7 @@ export function CustomerDetailPage() {
   const customerId = Number(id);
   const [customer, setCustomer] = useState<CustomerDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function refresh() {
     setError(null);
@@ -222,6 +267,22 @@ export function CustomerDetailPage() {
           </div>
           {customer && <MergeControl customer={customer} onMerged={refresh} />}
         </header>
+
+        {notice && (
+          <div className="notice-banner reveal" role="status">
+            {notice}
+          </div>
+        )}
+
+        {customer && (
+          <MergeHistory
+            customer={customer}
+            onUndone={async (restoredName) => {
+              setNotice(t("customerDetail.mergeHistory.undone", { name: restoredName }));
+              await refresh();
+            }}
+          />
+        )}
 
         {!customer ? (
           <>

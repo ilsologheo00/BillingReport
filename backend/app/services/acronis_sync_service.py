@@ -101,18 +101,42 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
     return log
 
 
+def _recompute_customer_acronis_fields(db: Session, customer_id: int) -> None:
+    """Re-derive a customer's Acronis-backup fields from whichever tenants
+    still point at it. Needed whenever a tenant is re-pointed away from a
+    customer it was previously mapped to (e.g. undoing a wrong mapping left
+    over from a customer merge), since that customer's own fields can't just
+    be left as they were - they may have come from the tenant that just left."""
+    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    if customer is None:
+        return
+    customer.acronis_tenant_name = None
+    customer.backup_total_bytes = None
+    customer.backup_used_bytes = None
+    customer.backup_server_count = None
+    customer.backup_workstation_count = None
+    customer.backup_vm_count = None
+    customer.backup_mailboxes_count = None
+    customer.dr_storage_total_bytes = None
+    customer.dr_storage_used_bytes = None
+    customer.acronis_synced_at = None
+    for stat in db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer_id).all():
+        apply_acronis_stats_to_customer(customer, stat)
+
+
 def create_standalone_customer_for_tenant(db: Session, tenant_id: str) -> AcronisOrgStat:
-    """For an Acronis tenant with no StreamOne/ION counterpart: attach it to a
-    customer with no ion_customer_id, so it can still be listed (with its
-    backup stats) instead of sitting hidden in the unmapped-tenants list
-    forever. If NinjaOne already created a standalone customer with a matching
-    name (the same real customer, mapped from the other integration first),
-    reuse that row instead of creating a duplicate."""
+    """Point an Acronis tenant at a customer of its own, named after the
+    tenant - for a tenant with no StreamOne/ION counterpart so it doesn't sit
+    hidden in the unmapped-tenants list forever, or to split one back out of
+    a customer it's currently (wrongly) mapped to, e.g. after an accidental
+    customer merge. If NinjaOne already created a standalone customer with a
+    matching name, or this tenant had one before, reuse that row instead of
+    creating a duplicate."""
     row = db.query(AcronisOrgStat).filter(AcronisOrgStat.tenant_id == tenant_id).first()
     if row is None:
         raise ValueError(f"Unknown Acronis tenant: {tenant_id}")
-    if row.customer_id is not None:
-        raise ValueError(f"Acronis tenant already mapped: {tenant_id}")
+
+    previous_customer_id = row.customer_id
 
     customer = find_by_name(db.query(Customer).all(), lambda c: c.name, row.tenant_name)
     if customer is None:
@@ -122,6 +146,9 @@ def create_standalone_customer_for_tenant(db: Session, tenant_id: str) -> Acroni
 
     row.customer_id = customer.id
     apply_acronis_stats_to_customer(customer, row)
+    db.flush()
+    if previous_customer_id is not None and previous_customer_id != customer.id:
+        _recompute_customer_acronis_fields(db, previous_customer_id)
 
     db.commit()
     db.refresh(row)
@@ -130,6 +157,10 @@ def create_standalone_customer_for_tenant(db: Session, tenant_id: str) -> Acroni
 
 def get_unmapped_tenants(db: Session) -> list[AcronisOrgStat]:
     return db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id.is_(None)).order_by(AcronisOrgStat.tenant_name).all()
+
+
+def get_all_tenants(db: Session) -> list[AcronisOrgStat]:
+    return db.query(AcronisOrgStat).order_by(AcronisOrgStat.tenant_name).all()
 
 
 def set_tenant_mapping(db: Session, tenant_id: str, customer_id: int) -> AcronisOrgStat:
@@ -141,8 +172,12 @@ def set_tenant_mapping(db: Session, tenant_id: str, customer_id: int) -> Acronis
     if customer is None:
         raise ValueError(f"Unknown customer id: {customer_id}")
 
+    previous_customer_id = row.customer_id
     row.customer_id = customer_id
     apply_acronis_stats_to_customer(customer, row)
+    db.flush()
+    if previous_customer_id is not None and previous_customer_id != customer_id:
+        _recompute_customer_acronis_fields(db, previous_customer_id)
 
     db.commit()
     db.refresh(row)

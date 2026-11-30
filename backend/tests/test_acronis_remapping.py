@@ -1,0 +1,96 @@
+from decimal import Decimal
+
+from app.models import AcronisOrgStat, Customer
+from app.services.acronis_sync_service import (
+    apply_acronis_stats_to_customer,
+    create_standalone_customer_for_tenant,
+    set_tenant_mapping,
+)
+
+
+def _make_customer(db_session, **kwargs) -> Customer:
+    customer = Customer(**kwargs)
+    db_session.add(customer)
+    db_session.commit()
+    db_session.refresh(customer)
+    return customer
+
+
+def test_split_tenant_into_standalone_customer_after_wrong_merge(db_session):
+    """Reproduces merging KWORKS into ITECH (both Acronis tenants end up
+    pointing at ITECH's customer_id), then splitting KWORKS back out via
+    create_standalone_customer_for_tenant - the fix for a tenant that's
+    already mapped, not just brand-new unmapped ones."""
+    itech = _make_customer(db_session, name="ITECH")
+
+    itech_tenant = AcronisOrgStat(
+        tenant_id="tenant-itech",
+        tenant_name="ITECH",
+        backup_total_bytes=Decimal("1000"),
+        backup_used_bytes=Decimal("100"),
+        backup_server_count=1,
+        backup_workstation_count=2,
+        backup_vm_count=0,
+        backup_mailboxes_count=0,
+        customer_id=itech.id,
+    )
+    kworks_tenant = AcronisOrgStat(
+        tenant_id="tenant-kworks",
+        tenant_name="KWORKS",
+        backup_total_bytes=Decimal("2000"),
+        backup_used_bytes=Decimal("200"),
+        backup_server_count=3,
+        backup_workstation_count=4,
+        backup_vm_count=1,
+        backup_mailboxes_count=5,
+        # simulates the state right after a merge_customers() call: both
+        # tenants now point at the surviving customer
+        customer_id=itech.id,
+    )
+    db_session.add_all([itech_tenant, kworks_tenant])
+    db_session.commit()
+
+    restored = create_standalone_customer_for_tenant(db_session, "tenant-kworks")
+
+    assert restored.customer_id != itech.id
+    assert restored.customer_id is not None
+
+    kworks = db_session.query(Customer).filter(Customer.id == restored.customer_id).first()
+    assert kworks.name == "KWORKS"
+    assert kworks.backup_server_count == 3
+    assert kworks.backup_vm_count == 1
+
+    db_session.refresh(itech)
+    assert itech.backup_server_count == 1
+    assert itech.backup_workstation_count == 2
+    assert itech.acronis_tenant_name == "ITECH"
+
+
+def test_set_tenant_mapping_recomputes_previous_customer(db_session):
+    a = _make_customer(db_session, name="A")
+    b = _make_customer(db_session, name="B")
+    tenant = AcronisOrgStat(
+        tenant_id="tenant-1",
+        tenant_name="Tenant One",
+        backup_total_bytes=Decimal("500"),
+        backup_used_bytes=Decimal("50"),
+        backup_server_count=2,
+        backup_workstation_count=0,
+        backup_vm_count=0,
+        backup_mailboxes_count=0,
+        customer_id=a.id,
+    )
+    db_session.add(tenant)
+    db_session.commit()
+    apply_acronis_stats_to_customer(a, tenant)
+    db_session.commit()
+    db_session.refresh(a)
+    assert a.backup_server_count == 2
+
+    set_tenant_mapping(db_session, "tenant-1", b.id)
+
+    db_session.refresh(a)
+    db_session.refresh(b)
+    assert a.backup_server_count is None
+    assert a.acronis_tenant_name is None
+    assert b.backup_server_count == 2

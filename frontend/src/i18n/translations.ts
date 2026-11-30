@@ -3,11 +3,9 @@ export type Lang = "en" | "it";
 export const translations = {
   en: {
     "login.subtitle": "License & margin dashboard",
-    "login.username": "Username",
-    "login.password": "Password",
-    "login.invalid": "Invalid username or password",
+    "login.invalid": "Sign-in failed. Please try again.",
     "login.signingIn": "Signing in…",
-    "login.signIn": "Sign in",
+    "login.signIn": "Sign in with Microsoft",
 
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "NinjaOne mapping",
@@ -91,7 +89,13 @@ export const translations = {
     "customerDetail.merge.select": "Merge with…",
     "customerDetail.merge.button": "Merge",
     "customerDetail.merge.merging": "Merging…",
-    "customerDetail.merge.confirm": "Merge \"{name}\" into this customer? All its NinjaOne/Acronis data, license lines and prices will move here, and \"{name}\" will be deleted. This cannot be undone.",
+    "customerDetail.merge.confirm": "Merge \"{name}\" into this customer? All its NinjaOne/Acronis/SentinelOne data, license lines and prices will move here, and \"{name}\" will be deleted. You can undo this later from the merge history below.",
+    "customerDetail.mergeHistory.label": "Merge history",
+    "customerDetail.mergeHistory.entry": "\"{name}\" was merged in on {date}",
+    "customerDetail.mergeHistory.undo": "Undo",
+    "customerDetail.mergeHistory.undoing": "Undoing…",
+    "customerDetail.mergeHistory.confirm": "Undo the merge of \"{name}\"? Its license lines, NinjaOne/Acronis/SentinelOne data and prices will move back to a separate customer record.",
+    "customerDetail.mergeHistory.undone": "\"{name}\" has been split back out into its own customer record.",
 
     "ninjaMapping.title": "Map NinjaOne organizations",
     "ninjaMapping.table.org": "NinjaOne organization",
@@ -100,7 +104,11 @@ export const translations = {
 
     "acronisMapping.title": "Map Acronis tenants",
     "acronisMapping.table.tenant": "Acronis tenant",
+    "acronisMapping.table.currentCustomer": "Current customer",
     "acronisMapping.empty": "No unmapped tenants — everything is matched.",
+    "acronisMapping.showAll": "Show all tenants (including already-mapped ones)",
+    "acronisMapping.allTenants.title": "All Acronis tenants",
+    "acronisMapping.allTenants.hint": "Use this to fix a tenant that's mapped to the wrong customer - e.g. a tenant that ended up on another customer after merging two customer records.",
 
     "sentinelOneMapping.title": "Map SentinelOne sites",
     "sentinelOneMapping.table.site": "SentinelOne site",
@@ -117,11 +125,9 @@ export const translations = {
   },
   it: {
     "login.subtitle": "Dashboard di licenze e margini",
-    "login.username": "Nome utente",
-    "login.password": "Password",
-    "login.invalid": "Nome utente o password non validi",
+    "login.invalid": "Accesso non riuscito. Riprova.",
     "login.signingIn": "Accesso in corso…",
-    "login.signIn": "Accedi",
+    "login.signIn": "Accedi con Microsoft",
 
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "Mappatura NinjaOne",
@@ -205,7 +211,13 @@ export const translations = {
     "customerDetail.merge.select": "Unisci con…",
     "customerDetail.merge.button": "Unisci",
     "customerDetail.merge.merging": "Unione in corso…",
-    "customerDetail.merge.confirm": "Unire \"{name}\" a questo cliente? Tutti i suoi dati NinjaOne/Acronis, le righe di licenza e i prezzi verranno spostati qui, e \"{name}\" verrà eliminato. L'operazione non è reversibile.",
+    "customerDetail.merge.confirm": "Unire \"{name}\" a questo cliente? Tutti i suoi dati NinjaOne/Acronis/SentinelOne, le righe di licenza e i prezzi verranno spostati qui, e \"{name}\" verrà eliminato. Potrai annullare l'operazione in seguito dalla cronologia fusioni qui sotto.",
+    "customerDetail.mergeHistory.label": "Cronologia fusioni",
+    "customerDetail.mergeHistory.entry": "\"{name}\" è stato unito qui il {date}",
+    "customerDetail.mergeHistory.undo": "Annulla",
+    "customerDetail.mergeHistory.undoing": "Annullamento…",
+    "customerDetail.mergeHistory.confirm": "Annullare la fusione di \"{name}\"? Le sue righe di licenza, i dati NinjaOne/Acronis/SentinelOne e i prezzi torneranno a una scheda cliente separata.",
+    "customerDetail.mergeHistory.undone": "\"{name}\" è stato separato in una scheda cliente a sé.",
 
     "ninjaMapping.title": "Mappa organizzazioni NinjaOne",
     "ninjaMapping.table.org": "Organizzazione NinjaOne",
@@ -214,7 +226,11 @@ export const translations = {
 
     "acronisMapping.title": "Mappa tenant Acronis",
     "acronisMapping.table.tenant": "Tenant Acronis",
+    "acronisMapping.table.currentCustomer": "Cliente attuale",
     "acronisMapping.empty": "Nessun tenant da mappare — tutto è già associato.",
+    "acronisMapping.showAll": "Mostra tutti i tenant (anche quelli già mappati)",
+    "acronisMapping.allTenants.title": "Tutti i tenant Acronis",
+    "acronisMapping.allTenants.hint": "Usa questa sezione per correggere un tenant collegato al cliente sbagliato - ad esempio un tenant finito su un altro cliente dopo aver unito due schede cliente.",
 
     "sentinelOneMapping.title": "Mappa siti SentinelOne",
     "sentinelOneMapping.table.site": "Sito SentinelOne",

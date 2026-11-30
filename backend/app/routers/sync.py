@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import SyncLog, User
+from app.models import SyncLog
 from app.schemas import SyncLogResponse
 from app.security import get_current_user
 from app.services.ion.base import IonProvider
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/sync", tags=["sync"])
 @router.post("", response_model=SyncLogResponse)
 def trigger_sync(
     db: Session = Depends(get_db),
-    _user: User = Depends(get_current_user),
+    _user: dict = Depends(get_current_user),
     provider: IonProvider = Depends(get_ion_provider),
 ):
     log = sync_all(db, provider)
@@ -25,7 +25,7 @@ def trigger_sync(
 
 
 @router.get("/status", response_model=SyncLogResponse)
-def sync_status(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
+def sync_status(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
     log = db.query(SyncLog).order_by(SyncLog.started_at.desc()).first()
     if log is None:
         raise HTTPException(status_code=404, detail="No sync has run yet")

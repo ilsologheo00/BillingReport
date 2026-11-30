@@ -82,6 +82,13 @@ export interface CustomerDetail {
   dr_storage_used_bytes: string | null;
   dr_storage_available_bytes: string | null;
   consolidate_license_lines: boolean;
+  merge_history: CustomerMergeLog[];
+}
+
+export interface CustomerMergeLog {
+  id: number;
+  merged_customer_name: string;
+  merged_at: string;
 }
 
 export interface ReportSummary {
@@ -119,6 +126,8 @@ export interface AcronisOrgStat {
   backup_vm_count: number;
   backup_mailboxes_count: number;
   synced_at: string;
+  customer_id: number | null;
+  customer_name: string | null;
 }
 
 export interface SentinelOneSyncLog {
