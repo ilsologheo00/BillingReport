@@ -20,8 +20,9 @@ export function LoginPage() {
     try {
       await signIn();
       navigate("/");
-    } catch {
-      setError(t("login.invalid"));
+    } catch (err) {
+      console.error("Microsoft sign-in failed:", err);
+      setError(err instanceof Error ? `${t("login.invalid")} (${err.message})` : t("login.invalid"));
     } finally {
       setSubmitting(false);
     }
