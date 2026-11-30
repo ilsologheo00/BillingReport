@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, get_db
 from app.main import app
-from app.security import get_current_user
+from app.seed import seed_admin_user
 
 
 @pytest.fixture()
@@ -31,6 +31,7 @@ def client(db_session):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
+    seed_admin_user(db_session)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -38,6 +39,6 @@ def client(db_session):
 
 @pytest.fixture()
 def auth_headers(client):
-    app.dependency_overrides[get_current_user] = lambda: {"email": "test@example.com", "name": "Test User"}
-    yield {"Authorization": "Bearer test-token"}
-    app.dependency_overrides.pop(get_current_user, None)
+    resp = client.post("/api/auth/login", json={"username": "admin", "password": "change-me"})
+    token = resp.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

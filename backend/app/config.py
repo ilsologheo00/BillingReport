@@ -4,22 +4,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # App
+    # App / auth
+    jwt_secret: str = "change-me-to-a-long-random-string"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480
     database_url: str = "sqlite:///./billing_report.db"
 
-    # Microsoft Entra ID (Azure AD) authentication. The frontend signs users in
-    # directly against Entra ID and sends the resulting access token as a Bearer
-    # token; the backend only validates it (RS256, against Microsoft's JWKS) -
-    # it never issues or stores credentials of its own. entra_audience defaults
-    # to api://{entra_client_id} (the Application ID URI Azure assigns when you
-    # expose an API without customizing it) when left blank.
-    entra_tenant_id: str = ""
-    entra_client_id: str = ""
-    entra_audience: str = ""
-    # Comma-separated allowlist of UPNs/emails permitted to use the app. Leave
-    # blank to allow any user in the tenant - the App Registration's own
-    # single-tenant restriction is still enforced by Entra ID itself.
-    entra_allowed_emails: str = ""
+    # Admin seed
+    admin_username: str = "admin"
+    admin_password: str = "change-me"
 
     # ION integration
     ion_mode: str = "mock"  # "mock" | "live"
