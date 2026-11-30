@@ -27,7 +27,14 @@ def get_current_user(
 
     token = credentials.credentials
     audience = settings.entra_audience or f"api://{settings.entra_client_id}"
-    issuer = f"https://login.microsoftonline.com/{settings.entra_tenant_id}/v2.0"
+    # Depending on the App Registration's accepted-token-version setting,
+    # Entra ID may issue v1 tokens (issuer sts.windows.net) or v2 tokens
+    # (issuer login.microsoftonline.com/.../v2.0) for the same tenant -
+    # accept either rather than depending on that manifest setting.
+    valid_issuers = {
+        f"https://login.microsoftonline.com/{settings.entra_tenant_id}/v2.0",
+        f"https://sts.windows.net/{settings.entra_tenant_id}/",
+    }
 
     try:
         signing_key = _jwks_client().get_signing_key_from_jwt(token)
@@ -36,10 +43,11 @@ def get_current_user(
             signing_key.key,
             algorithms=["RS256"],
             audience=audience,
-            issuer=issuer,
         )
+        if claims.get("iss") not in valid_issuers:
+            raise jwt.InvalidIssuerError(f"issuer {claims.get('iss')!r} not in {valid_issuers}")
     except jwt.PyJWTError as exc:
-        logger.warning("Rejected Entra ID token (audience=%s, issuer=%s): %s", audience, issuer, exc)
+        logger.warning("Rejected Entra ID token (audience=%s, valid issuers=%s): %s", audience, valid_issuers, exc)
         raise unauthorized
 
     identity = (claims.get("preferred_username") or claims.get("upn") or "").lower()
