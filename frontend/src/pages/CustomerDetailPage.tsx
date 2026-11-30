@@ -388,6 +388,7 @@ export function CustomerDetailPage() {
                 {customer.acronis_tenants.length > 1 && (
                   <div className="acronis-breakdown">
                     <span className="summary-label">{t("customerDetail.acronis.breakdown")}</span>
+                    <div className="table-scroll">
                     <table className="data-table data-table-compact">
                       <thead>
                         <tr>
@@ -416,6 +417,7 @@ export function CustomerDetailPage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 )}
               </div>

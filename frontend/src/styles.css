@@ -565,6 +565,7 @@ button:disabled {
   border-radius: 12px;
   padding: 18px 20px 14px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 .chart-card h2 {
@@ -592,6 +593,7 @@ button:disabled {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+  max-width: 100%;
 }
 
 .acronis-breakdown .summary-label {
@@ -599,10 +601,21 @@ button:disabled {
   margin-bottom: 8px;
 }
 
+.acronis-breakdown .table-scroll {
+  max-height: none;
+}
+
+.data-table-compact {
+  width: 100%;
+  table-layout: fixed;
+}
+
 .data-table-compact th,
 .data-table-compact td {
   padding: 6px 10px;
   font-size: 0.82rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* -- Bar chart / meter -------------------------------------------------------- */
