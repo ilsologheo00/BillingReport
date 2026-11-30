@@ -82,7 +82,7 @@ def test_set_tenant_mapping_recomputes_previous_customer(db_session):
     )
     db_session.add(tenant)
     db_session.commit()
-    apply_acronis_stats_to_customer(a, tenant)
+    apply_acronis_stats_to_customer(a, [tenant])
     db_session.commit()
     db_session.refresh(a)
     assert a.backup_server_count == 2
@@ -94,3 +94,53 @@ def test_set_tenant_mapping_recomputes_previous_customer(db_session):
     assert a.backup_server_count is None
     assert a.acronis_tenant_name is None
     assert b.backup_server_count == 2
+
+
+def test_mapping_two_tenants_to_one_customer_sums_their_stats(db_session):
+    """A parent account (e.g. "itechsolution") with separately-protected
+    sub-tenants (ITECH, KWORKS) should show combined totals on the customer,
+    not just whichever sub-tenant was mapped or synced last."""
+    macro = _make_customer(db_session, name="itechsolution")
+
+    itech_tenant = AcronisOrgStat(
+        tenant_id="tenant-itech",
+        tenant_name="ITECH",
+        backup_total_bytes=Decimal("1000"),
+        backup_used_bytes=Decimal("100"),
+        backup_server_count=1,
+        backup_workstation_count=2,
+        backup_vm_count=0,
+        backup_mailboxes_count=3,
+    )
+    kworks_tenant = AcronisOrgStat(
+        tenant_id="tenant-kworks",
+        tenant_name="KWORKS",
+        backup_total_bytes=Decimal("2000"),
+        backup_used_bytes=Decimal("200"),
+        backup_server_count=3,
+        backup_workstation_count=4,
+        backup_vm_count=1,
+        backup_mailboxes_count=5,
+    )
+    db_session.add_all([itech_tenant, kworks_tenant])
+    db_session.commit()
+
+    set_tenant_mapping(db_session, "tenant-itech", macro.id)
+    set_tenant_mapping(db_session, "tenant-kworks", macro.id)
+
+    db_session.refresh(macro)
+    assert macro.backup_total_bytes == 3000
+    assert macro.backup_used_bytes == 300
+    assert macro.backup_server_count == 4
+    assert macro.backup_workstation_count == 6
+    assert macro.backup_vm_count == 1
+    assert macro.backup_mailboxes_count == 8
+    assert macro.acronis_tenant_name == "ITECH, KWORKS"
+
+    # A tenant with no fixed cap (None) makes the combined total unknown
+    # too, rather than silently reporting a partial quota.
+    itech_tenant.backup_total_bytes = None
+    db_session.commit()
+    set_tenant_mapping(db_session, "tenant-itech", macro.id)
+    db_session.refresh(macro)
+    assert macro.backup_total_bytes is None

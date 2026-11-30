@@ -52,8 +52,9 @@ def _recompute_provider_fields(db: Session, customer: Customer) -> None:
         customer.device_count = stat.device_count
         customer.mobile_count = stat.mobile_count
         customer.ninja_synced_at = datetime.utcnow()
-    for stat in db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer.id).all():
-        apply_acronis_stats_to_customer(customer, stat)
+    apply_acronis_stats_to_customer(
+        customer, db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer.id).all()
+    )
     for stat in db.query(SentinelOneOrgStat).filter(SentinelOneOrgStat.customer_id == customer.id).all():
         apply_sentinelone_stats_to_customer(customer, stat)
 

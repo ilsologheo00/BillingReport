@@ -7,17 +7,47 @@ from app.services.acronis.base import AcronisApiError, AcronisProvider
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 
 
-def apply_acronis_stats_to_customer(customer: Customer, row: AcronisOrgStat) -> None:
-    customer.acronis_tenant_name = row.tenant_name
-    customer.backup_total_bytes = row.backup_total_bytes
-    customer.backup_used_bytes = row.backup_used_bytes
-    customer.backup_server_count = row.backup_server_count
-    customer.backup_workstation_count = row.backup_workstation_count
-    customer.backup_vm_count = row.backup_vm_count
-    customer.backup_mailboxes_count = row.backup_mailboxes_count
-    customer.dr_storage_total_bytes = row.dr_storage_total_bytes
-    customer.dr_storage_used_bytes = row.dr_storage_used_bytes
-    customer.acronis_synced_at = datetime.utcnow()
+def _summed_capacity(stats: list[AcronisOrgStat], attr: str) -> int | None:
+    """Sum a total/quota field across tenants, e.g. backup_total_bytes - but
+    if any contributing tenant has no fixed cap (None, per-workload billing),
+    the combined total is unknown too rather than a partial number."""
+    values = [getattr(stat, attr) for stat in stats]
+    if any(value is None for value in values):
+        return None
+    return sum(values)
+
+
+def apply_acronis_stats_to_customer(customer: Customer, stats: list[AcronisOrgStat]) -> None:
+    """Set a customer's Acronis fields from every tenant currently mapped to
+    it, summed together. A customer can have more than one Acronis tenant -
+    e.g. a parent account with separately-protected sub-tenants - so this
+    always recomputes from the full set rather than applying one tenant at a
+    time, which would just leave whichever tenant was last processed."""
+    if not stats:
+        customer.acronis_tenant_name = None
+        customer.backup_total_bytes = None
+        customer.backup_used_bytes = None
+        customer.backup_server_count = None
+        customer.backup_workstation_count = None
+        customer.backup_vm_count = None
+        customer.backup_mailboxes_count = None
+        customer.dr_storage_total_bytes = None
+        customer.dr_storage_used_bytes = None
+        customer.acronis_synced_at = None
+        return
+
+    customer.acronis_tenant_name = stats[0].tenant_name if len(stats) == 1 else ", ".join(
+        sorted(stat.tenant_name for stat in stats)
+    )
+    customer.backup_total_bytes = _summed_capacity(stats, "backup_total_bytes")
+    customer.backup_used_bytes = sum(stat.backup_used_bytes for stat in stats)
+    customer.backup_server_count = sum(stat.backup_server_count for stat in stats)
+    customer.backup_workstation_count = sum(stat.backup_workstation_count for stat in stats)
+    customer.backup_vm_count = sum(stat.backup_vm_count for stat in stats)
+    customer.backup_mailboxes_count = sum(stat.backup_mailboxes_count for stat in stats)
+    customer.dr_storage_total_bytes = _summed_capacity(stats, "dr_storage_total_bytes")
+    customer.dr_storage_used_bytes = sum(stat.dr_storage_used_bytes for stat in stats)
+    customer.acronis_synced_at = max(stat.synced_at for stat in stats)
 
 
 def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
@@ -39,6 +69,7 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
 
         matched = 0
         unmatched = 0
+        touched_customer_ids: set[int] = set()
         for stat in stats:
             row = org_rows.get(stat.tenant_id)
             if row is None:
@@ -77,8 +108,15 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
                 unmatched += 1
                 continue
 
-            apply_acronis_stats_to_customer(customer, row)
+            touched_customer_ids.add(row.customer_id)
             matched += 1
+
+        # Recomputed once per customer after the loop, not per tenant inside
+        # it - a customer with several tenants mapped to it (e.g. a parent
+        # account with sub-tenants) needs its fields summed across all of
+        # them, not just set from whichever tenant was processed last.
+        for customer_id in touched_customer_ids:
+            _recompute_customer_acronis_fields(db, customer_id)
 
         log.status = "success"
         log.tenants_matched = matched
@@ -110,18 +148,8 @@ def _recompute_customer_acronis_fields(db: Session, customer_id: int) -> None:
     customer = db.query(Customer).filter(Customer.id == customer_id).first()
     if customer is None:
         return
-    customer.acronis_tenant_name = None
-    customer.backup_total_bytes = None
-    customer.backup_used_bytes = None
-    customer.backup_server_count = None
-    customer.backup_workstation_count = None
-    customer.backup_vm_count = None
-    customer.backup_mailboxes_count = None
-    customer.dr_storage_total_bytes = None
-    customer.dr_storage_used_bytes = None
-    customer.acronis_synced_at = None
-    for stat in db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer_id).all():
-        apply_acronis_stats_to_customer(customer, stat)
+    stats = db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer_id).all()
+    apply_acronis_stats_to_customer(customer, stats)
 
 
 def create_standalone_customer_for_tenant(db: Session, tenant_id: str) -> AcronisOrgStat:
@@ -145,8 +173,8 @@ def create_standalone_customer_for_tenant(db: Session, tenant_id: str) -> Acroni
         db.flush()
 
     row.customer_id = customer.id
-    apply_acronis_stats_to_customer(customer, row)
     db.flush()
+    _recompute_customer_acronis_fields(db, customer.id)
     if previous_customer_id is not None and previous_customer_id != customer.id:
         _recompute_customer_acronis_fields(db, previous_customer_id)
 
@@ -174,8 +202,8 @@ def set_tenant_mapping(db: Session, tenant_id: str, customer_id: int) -> Acronis
 
     previous_customer_id = row.customer_id
     row.customer_id = customer_id
-    apply_acronis_stats_to_customer(customer, row)
     db.flush()
+    _recompute_customer_acronis_fields(db, customer_id)
     if previous_customer_id is not None and previous_customer_id != customer_id:
         _recompute_customer_acronis_fields(db, previous_customer_id)
 

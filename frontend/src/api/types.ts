@@ -83,6 +83,7 @@ export interface CustomerDetail {
   dr_storage_available_bytes: string | null;
   consolidate_license_lines: boolean;
   merge_history: CustomerMergeLog[];
+  acronis_tenants: AcronisOrgStat[];
 }
 
 export interface CustomerMergeLog {

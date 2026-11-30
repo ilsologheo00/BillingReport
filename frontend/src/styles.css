@@ -588,6 +588,23 @@ button:disabled {
   margin-top: 10px;
 }
 
+.acronis-breakdown {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.acronis-breakdown .summary-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.data-table-compact th,
+.data-table-compact td {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
 /* -- Bar chart / meter -------------------------------------------------------- */
 
 .bar-chart {

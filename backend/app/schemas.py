@@ -91,6 +91,23 @@ class CustomerMergeLogOut(BaseModel):
         from_attributes = True
 
 
+class AcronisOrgStatOut(BaseModel):
+    tenant_id: str
+    tenant_name: str
+    backup_total_bytes: Optional[Decimal] = None
+    backup_used_bytes: Decimal
+    backup_server_count: int
+    backup_workstation_count: int
+    backup_vm_count: int
+    backup_mailboxes_count: int
+    synced_at: datetime
+    customer_id: Optional[int] = None
+    customer_name: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
 class CustomerDetailOut(BaseModel):
     id: int
     name: str
@@ -115,6 +132,7 @@ class CustomerDetailOut(BaseModel):
     dr_storage_available_bytes: Optional[Decimal] = None
     consolidate_license_lines: bool = True
     merge_history: list[CustomerMergeLogOut] = []
+    acronis_tenants: list[AcronisOrgStatOut] = []
 
 
 class ReportSummaryOut(BaseModel):
@@ -172,23 +190,6 @@ class AcronisSyncLogResponse(BaseModel):
     tenants_matched: int
     tenants_unmatched: int
     error_message: Optional[str]
-
-    class Config:
-        from_attributes = True
-
-
-class AcronisOrgStatOut(BaseModel):
-    tenant_id: str
-    tenant_name: str
-    backup_total_bytes: Optional[Decimal] = None
-    backup_used_bytes: Decimal
-    backup_server_count: int
-    backup_workstation_count: int
-    backup_vm_count: int
-    backup_mailboxes_count: int
-    synced_at: datetime
-    customer_id: Optional[int] = None
-    customer_name: Optional[str] = None
 
     class Config:
         from_attributes = True

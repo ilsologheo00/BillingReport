@@ -6,6 +6,7 @@ import { updatePurchaseOrder } from "../api/purchaseOrders";
 import { AppShell } from "../components/AppShell";
 import { MoneyCell } from "../components/MoneyCell";
 import { BytesCell } from "../components/BytesCell";
+import { MachineBreakdownCell } from "../components/MachineBreakdownCell";
 import { MailboxCoverageCell } from "../components/MailboxCoverageCell";
 import { MarginBadge } from "../components/MarginBadge";
 import { SkeletonStatBar, SkeletonTable } from "../components/Skeleton";
@@ -383,6 +384,40 @@ export function CustomerDetailPage() {
                     )}
                   </span>
                 </div>
+
+                {customer.acronis_tenants.length > 1 && (
+                  <div className="acronis-breakdown">
+                    <span className="summary-label">{t("customerDetail.acronis.breakdown")}</span>
+                    <table className="data-table data-table-compact">
+                      <thead>
+                        <tr>
+                          <th>{t("acronisMapping.table.tenant")}</th>
+                          <th>{t("common.backupUsedTotal")}</th>
+                          <th>{t("common.machines")}</th>
+                          <th>{t("common.mailboxes")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {customer.acronis_tenants.map((tenant) => (
+                          <tr key={tenant.tenant_id}>
+                            <td>{tenant.tenant_name}</td>
+                            <td>
+                              <BytesCell value={tenant.backup_used_bytes} /> / <BytesCell value={tenant.backup_total_bytes} />
+                            </td>
+                            <td>
+                              <MachineBreakdownCell
+                                serverCount={tenant.backup_server_count}
+                                workstationCount={tenant.backup_workstation_count}
+                                vmCount={tenant.backup_vm_count}
+                              />
+                            </td>
+                            <td>{tenant.backup_mailboxes_count}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
 

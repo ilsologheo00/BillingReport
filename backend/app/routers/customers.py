@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Customer, CustomerMergeLog, LicenseLine, PurchaseOrder, SellPrice
+from app.models import AcronisOrgStat, Customer, CustomerMergeLog, LicenseLine, PurchaseOrder, SellPrice
 from app.schemas import (
+    AcronisOrgStatOut,
     CustomerConsolidationUpdate,
     CustomerDetailOut,
     CustomerMergeLogOut,
@@ -91,6 +92,13 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
         .all()
     )
 
+    acronis_tenants = (
+        db.query(AcronisOrgStat)
+        .filter(AcronisOrgStat.customer_id == customer_id)
+        .order_by(AcronisOrgStat.tenant_name)
+        .all()
+    )
+
     line_outs = [
         LicenseLineOut(
             id=lm.line.id,
@@ -140,6 +148,22 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
         merge_history=[
             CustomerMergeLogOut(id=log.id, merged_customer_name=log.merged_customer_name, merged_at=log.merged_at)
             for log in merge_logs
+        ],
+        acronis_tenants=[
+            AcronisOrgStatOut(
+                tenant_id=tenant.tenant_id,
+                tenant_name=tenant.tenant_name,
+                backup_total_bytes=tenant.backup_total_bytes,
+                backup_used_bytes=tenant.backup_used_bytes,
+                backup_server_count=tenant.backup_server_count,
+                backup_workstation_count=tenant.backup_workstation_count,
+                backup_vm_count=tenant.backup_vm_count,
+                backup_mailboxes_count=tenant.backup_mailboxes_count,
+                synced_at=tenant.synced_at,
+                customer_id=tenant.customer_id,
+                customer_name=customer.name,
+            )
+            for tenant in acronis_tenants
         ],
     )
 
