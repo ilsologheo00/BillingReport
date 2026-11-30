@@ -1,31 +1,41 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { login as apiLogin } from "../api/auth";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { AccountInfo } from "@azure/msal-browser";
+import { ensureMsalInitialized, getActiveAccount, signInWithMicrosoft, signOutOfMicrosoft } from "./msal";
 
 interface AuthContextValue {
-  token: string | null;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
+  account: AccountInfo | null;
+  ready: boolean;
+  signIn: () => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
+  const [account, setAccount] = useState<AccountInfo | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    ensureMsalInitialized().then(() => {
+      setAccount(getActiveAccount());
+      setReady(true);
+    });
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      token,
-      login: async (username: string, password: string) => {
-        const accessToken = await apiLogin(username, password);
-        localStorage.setItem("token", accessToken);
-        setToken(accessToken);
+      account,
+      ready,
+      signIn: async () => {
+        const acc = await signInWithMicrosoft();
+        setAccount(acc);
       },
-      logout: () => {
-        localStorage.removeItem("token");
-        setToken(null);
+      signOut: async () => {
+        await signOutOfMicrosoft();
+        setAccount(null);
       },
     }),
-    [token]
+    [account, ready]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

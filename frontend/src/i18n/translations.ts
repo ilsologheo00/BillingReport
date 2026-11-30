@@ -3,11 +3,9 @@ export type Lang = "en" | "it";
 export const translations = {
   en: {
     "login.subtitle": "License & margin dashboard",
-    "login.username": "Username",
-    "login.password": "Password",
-    "login.invalid": "Invalid username or password",
+    "login.invalid": "Sign-in failed. Please try again.",
     "login.signingIn": "Signing in…",
-    "login.signIn": "Sign in",
+    "login.signIn": "Sign in with Microsoft",
 
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "NinjaOne mapping",
@@ -128,11 +126,9 @@ export const translations = {
   },
   it: {
     "login.subtitle": "Dashboard di licenze e margini",
-    "login.username": "Nome utente",
-    "login.password": "Password",
-    "login.invalid": "Nome utente o password non validi",
+    "login.invalid": "Accesso non riuscito. Riprova.",
     "login.signingIn": "Accesso in corso…",
-    "login.signIn": "Accedi",
+    "login.signIn": "Accedi con Microsoft",
 
     "nav.dashboard": "Dashboard",
     "nav.ninjaMapping": "Mappatura NinjaOne",

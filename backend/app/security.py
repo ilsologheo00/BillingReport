@@ -1,48 +1,46 @@
-from datetime import datetime, timedelta
+from functools import lru_cache
 
-import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.database import get_db
-from app.models import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-
-
-def verify_password(password: str, hashed: str) -> bool:
-    return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
-
-
-def create_access_token(username: str) -> str:
-    expire = datetime.utcnow() + timedelta(minutes=settings.jwt_expire_minutes)
-    payload = {"sub": username, "exp": expire}
-    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+@lru_cache
+def _jwks_client() -> jwt.PyJWKClient:
+    jwks_url = f"https://login.microsoftonline.com/{settings.entra_tenant_id}/discovery/v2.0/keys"
+    return jwt.PyJWKClient(jwks_url)
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    db: Session = Depends(get_db),
-) -> User:
+) -> dict:
     unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials")
     if credentials is None:
         raise unauthorized
+
+    token = credentials.credentials
+    audience = settings.entra_audience or f"api://{settings.entra_client_id}"
+    issuer = f"https://login.microsoftonline.com/{settings.entra_tenant_id}/v2.0"
+
     try:
-        payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
-        username = payload.get("sub")
-        if username is None:
-            raise unauthorized
+        signing_key = _jwks_client().get_signing_key_from_jwt(token)
+        claims = jwt.decode(
+            token,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=audience,
+            issuer=issuer,
+        )
     except jwt.PyJWTError:
         raise unauthorized
 
-    user = db.query(User).filter(User.username == username).first()
-    if user is None:
-        raise unauthorized
-    return user
+    identity = (claims.get("preferred_username") or claims.get("upn") or "").lower()
+    allowed = {email.strip().lower() for email in settings.entra_allowed_emails.split(",") if email.strip()}
+    if allowed and identity not in allowed:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This Microsoft account is not authorized for this app")
+
+    return {"email": identity, "name": claims.get("name", identity)}
