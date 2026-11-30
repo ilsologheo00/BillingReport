@@ -1,3 +1,4 @@
+import logging
 from functools import lru_cache
 
 import jwt
@@ -5,6 +6,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -35,7 +38,8 @@ def get_current_user(
             audience=audience,
             issuer=issuer,
         )
-    except jwt.PyJWTError:
+    except jwt.PyJWTError as exc:
+        logger.warning("Rejected Entra ID token (audience=%s, issuer=%s): %s", audience, issuer, exc)
         raise unauthorized
 
     identity = (claims.get("preferred_username") or claims.get("upn") or "").lower()
