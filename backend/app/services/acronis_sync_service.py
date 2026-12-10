@@ -1,3 +1,4 @@
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -5,6 +6,8 @@ from app.models import AcronisOrgStat, AcronisSyncLog, Customer
 from app.services.acronis.base import AcronisApiError, AcronisProvider
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 from app.timeutil import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 def _summed_capacity(stats: list[AcronisOrgStat], attr: str) -> int | None:
@@ -126,11 +129,12 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
         db.add(log)
         log.status = "failed"
         log.error_message = str(exc)
-    except Exception as exc:  # noqa: BLE001 - want any unexpected failure logged, not crash the request
+    except Exception:
+        logger.exception("Unexpected failure during the vendor sync", extra={"vendor": "Acronis"})
         db.rollback()
         db.add(log)
         log.status = "failed"
-        log.error_message = str(exc)
+        log.error_message = "Unexpected error during the Acronis sync: see the server log"
     finally:
         log.finished_at = utc_now()
         db.commit()

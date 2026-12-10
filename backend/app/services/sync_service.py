@@ -1,3 +1,4 @@
+import logging
 from collections import defaultdict
 from decimal import Decimal
 
@@ -6,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.models import Customer, LicenseLine, SyncLog
 from app.services.ion.base import IonApiError, IonLicenseLineDTO, IonProvider
 from app.timeutil import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 def _consolidate_lines(lines: list[IonLicenseLineDTO], no_consolidate_ion_ids: set[str]) -> list[IonLicenseLineDTO]:
@@ -118,11 +121,12 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
         db.add(log)
         log.status = "failed"
         log.error_message = str(exc)
-    except Exception as exc:  # noqa: BLE001 - want any unexpected failure logged, not crash the request
+    except Exception:
+        logger.exception("Unexpected failure during the vendor sync", extra={"vendor": "ION"})
         db.rollback()
         db.add(log)
         log.status = "failed"
-        log.error_message = str(exc)
+        log.error_message = "Unexpected error during the ION sync: see the server log"
     finally:
         log.finished_at = utc_now()
         db.commit()

@@ -1,9 +1,26 @@
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
 from decimal import Decimal
+from typing import Any
+from unittest.mock import create_autospec
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.main import app
+from app.services.acronis.base import AcronisProvider
+from app.services.acronis_sync_service import acronis_sync_all
+from app.services.ion.base import IonProvider
 from app.services.ion.factory import get_ion_provider
 from app.services.ion.mock_provider import MockIonProvider
+from app.services.ninjaone.base import NinjaOneProvider
+from app.services.ninjaone_sync_service import ninjaone_sync_all
+from app.services.sentinelone.base import SentinelOneProvider
+from app.services.sentinelone_sync_service import sentinelone_sync_all
+from app.services.sync_service import sync_all
 
 
 def test_sync_with_mock_provider(client, auth_headers, db_session):
@@ -48,3 +65,56 @@ def test_resync_preserves_sell_price(client, auth_headers):
         assert line["unit_margin"] is not None
     finally:
         del app.dependency_overrides[get_ion_provider]
+
+
+_INTERNAL_DETAIL = "secret internal detail"
+
+
+@dataclass(frozen=True)
+class _VendorSync:
+    vendor: str
+    protocol: type[Any]
+    fetch_methods: tuple[str, ...]
+    sync: Callable[[Session, Any], Any]
+
+
+_VENDOR_SYNCS = (
+    _VendorSync("ION", IonProvider, ("get_customers", "get_license_lines"), sync_all),
+    _VendorSync("Acronis", AcronisProvider, ("get_tenant_stats",), acronis_sync_all),
+    _VendorSync("NinjaOne", NinjaOneProvider, ("get_org_stats",), ninjaone_sync_all),
+    _VendorSync("SentinelOne", SentinelOneProvider, ("get_site_stats",), sentinelone_sync_all),
+)
+
+
+def _failing_provider(vendor_sync: _VendorSync) -> Any:
+    """A double of the vendor's provider Protocol whose every fetch raises an unexpected error."""
+    provider = create_autospec(vendor_sync.protocol, instance=True)
+    for method in vendor_sync.fetch_methods:
+        getattr(provider, method).side_effect = RuntimeError(_INTERNAL_DETAIL)
+    return provider
+
+
+@pytest.mark.parametrize("vendor_sync", _VENDOR_SYNCS, ids=lambda v: v.vendor)
+def test_sync_all_unexpected_error_hides_detail_and_logs_traceback(
+    vendor_sync: _VendorSync, db_session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.ERROR):
+        log = vendor_sync.sync(db_session, _failing_provider(vendor_sync))
+
+    assert log.status == "failed"
+    assert _INTERNAL_DETAIL not in log.error_message
+    assert vendor_sync.vendor in log.error_message
+    assert any(record.levelno == logging.ERROR and record.exc_info for record in caplog.records)
+
+
+def test_trigger_sync_unexpected_error_returns_502_without_detail(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
+    app.dependency_overrides[get_ion_provider] = lambda: _failing_provider(_VENDOR_SYNCS[0])
+    try:
+        response = client.post("/api/sync", headers=auth_headers)
+    finally:
+        del app.dependency_overrides[get_ion_provider]
+
+    assert response.status_code == 502
+    assert _INTERNAL_DETAIL not in response.json()["detail"]

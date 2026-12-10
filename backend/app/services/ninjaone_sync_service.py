@@ -1,3 +1,4 @@
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -5,6 +6,8 @@ from app.models import Customer, NinjaOrgStat, NinjaSyncLog
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 from app.services.ninjaone.base import NinjaApiError, NinjaOneProvider
 from app.timeutil import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
@@ -71,11 +74,12 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
         db.add(log)
         log.status = "failed"
         log.error_message = str(exc)
-    except Exception as exc:  # noqa: BLE001 - want any unexpected failure logged, not crash the request
+    except Exception:
+        logger.exception("Unexpected failure during the vendor sync", extra={"vendor": "NinjaOne"})
         db.rollback()
         db.add(log)
         log.status = "failed"
-        log.error_message = str(exc)
+        log.error_message = "Unexpected error during the NinjaOne sync: see the server log"
     finally:
         log.finished_at = utc_now()
         db.commit()

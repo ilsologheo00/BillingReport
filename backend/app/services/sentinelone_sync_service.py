@@ -1,3 +1,4 @@
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -5,6 +6,8 @@ from app.models import Customer, SentinelOneOrgStat, SentinelOneSyncLog
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 from app.services.sentinelone.base import SentinelOneApiError, SentinelOneProvider
 from app.timeutil import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 def apply_sentinelone_stats_to_customer(customer: Customer, row: SentinelOneOrgStat) -> None:
@@ -74,11 +77,12 @@ def sentinelone_sync_all(db: Session, provider: SentinelOneProvider) -> Sentinel
         db.add(log)
         log.status = "failed"
         log.error_message = str(exc)
-    except Exception as exc:  # noqa: BLE001 - want any unexpected failure logged, not crash the request
+    except Exception:
+        logger.exception("Unexpected failure during the vendor sync", extra={"vendor": "SentinelOne"})
         db.rollback()
         db.add(log)
         log.status = "failed"
-        log.error_message = str(exc)
+        log.error_message = "Unexpected error during the SentinelOne sync: see the server log"
     finally:
         log.finished_at = utc_now()
         db.commit()
