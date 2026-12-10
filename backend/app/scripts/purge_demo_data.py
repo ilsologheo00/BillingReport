@@ -12,8 +12,12 @@ anything else is left in place and reported so a human can look at it.
 Usage (inside the backend container): python -m app.scripts.purge_demo_data
 """
 
+import logging
+
 from app.database import SessionLocal
 from app.models import AcronisOrgStat, Customer, NinjaOrgStat
+
+logger = logging.getLogger(__name__)
 
 _DEMO_NAMES = {"acme corp", "northwind traders", "contoso ltd"}
 
@@ -67,16 +71,17 @@ def main() -> None:
         db.close()
 
     if removed_customers:
-        print(f"Removed demo customers: {', '.join(removed_customers)}")
+        logger.info("Removed demo customers: %s", ", ".join(removed_customers))
     else:
-        print("No demo customers to remove.")
+        logger.info("No demo customers to remove.")
     if kept_customers:
-        print(f"Kept (has real billing data, review manually): {', '.join(kept_customers)}")
+        logger.warning("Kept (has real billing data, review manually): %s", ", ".join(kept_customers))
     if removed_acronis:
-        print(f"Removed unmapped Acronis demo tenants: {', '.join(removed_acronis)}")
+        logger.info("Removed unmapped Acronis demo tenants: %s", ", ".join(removed_acronis))
     if removed_ninja:
-        print(f"Removed unmapped NinjaOne demo orgs: {', '.join(removed_ninja)}")
+        logger.info("Removed unmapped NinjaOne demo orgs: %s", ", ".join(removed_ninja))
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

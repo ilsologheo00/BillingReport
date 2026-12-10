@@ -9,9 +9,12 @@ Safe to re-run - no-ops if the column is already nullable.
 Usage (inside the backend container): python -m app.scripts.migrate_customer_ion_nullable
 """
 
+import logging
 import sqlite3
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 def main() -> None:
@@ -21,7 +24,7 @@ def main() -> None:
         col = next(row for row in conn.execute("PRAGMA table_info(customers)") if row[1] == "ion_customer_id")
         already_nullable = col[3] == 0  # row[3] is the `notnull` flag
         if already_nullable:
-            print("Already up to date - ion_customer_id is nullable.")
+            logger.info("Already up to date - ion_customer_id is nullable.")
             return
 
         conn.execute("PRAGMA foreign_keys=OFF")
@@ -74,8 +77,9 @@ def main() -> None:
     finally:
         conn.close()
 
-    print("Migrated: ion_customer_id is now nullable.")
+    logger.info("Migrated: ion_customer_id is now nullable.")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

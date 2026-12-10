@@ -7,9 +7,12 @@ columns that already exist.
 Usage (inside the backend container): python -m app.scripts.migrate_dr_storage_columns
 """
 
+import logging
 import sqlite3
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 _NEW_COLUMNS = [
     ("dr_storage_total_bytes", "NUMERIC(20,0)"),
@@ -33,10 +36,11 @@ def main() -> None:
         conn.close()
 
     if added:
-        print(f"Added columns: {', '.join(added)}")
+        logger.info("Added columns: %s", ", ".join(added))
     else:
-        print("No columns to add - already up to date.")
+        logger.info("No columns to add - already up to date.")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

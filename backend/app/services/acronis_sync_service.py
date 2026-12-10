@@ -1,10 +1,10 @@
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from app.models import AcronisOrgStat, AcronisSyncLog, Customer
 from app.services.acronis.base import AcronisApiError, AcronisProvider
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
+from app.timeutil import utc_now
 
 
 def _summed_capacity(stats: list[AcronisOrgStat], attr: str) -> int | None:
@@ -51,7 +51,7 @@ def apply_acronis_stats_to_customer(customer: Customer, stats: list[AcronisOrgSt
 
 
 def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
-    log = AcronisSyncLog(started_at=datetime.utcnow(), status="running")
+    log = AcronisSyncLog(started_at=utc_now(), status="running")
     db.add(log)
     db.commit()
     db.refresh(log)
@@ -87,7 +87,7 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
             row.backup_mailboxes_count = stat.backup_mailboxes_count
             row.dr_storage_total_bytes = stat.dr_storage_total_bytes
             row.dr_storage_used_bytes = stat.dr_storage_used_bytes
-            row.synced_at = datetime.utcnow()
+            row.synced_at = utc_now()
 
             # A manually-mapped tenant (or one auto-matched on a previous
             # sync) keeps its customer_id; only try auto-matching when it's
@@ -132,7 +132,7 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
         log.status = "failed"
         log.error_message = str(exc)
     finally:
-        log.finished_at = datetime.utcnow()
+        log.finished_at = utc_now()
         db.commit()
         db.refresh(log)
 

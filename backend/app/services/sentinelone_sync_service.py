@@ -1,20 +1,20 @@
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from app.models import Customer, SentinelOneOrgStat, SentinelOneSyncLog
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 from app.services.sentinelone.base import SentinelOneApiError, SentinelOneProvider
+from app.timeutil import utc_now
 
 
 def apply_sentinelone_stats_to_customer(customer: Customer, row: SentinelOneOrgStat) -> None:
     customer.sentinelone_site_name = row.site_name
     customer.sentinelone_count = row.protected_count
-    customer.sentinelone_synced_at = datetime.utcnow()
+    customer.sentinelone_synced_at = utc_now()
 
 
 def sentinelone_sync_all(db: Session, provider: SentinelOneProvider) -> SentinelOneSyncLog:
-    log = SentinelOneSyncLog(started_at=datetime.utcnow(), status="running")
+    log = SentinelOneSyncLog(started_at=utc_now(), status="running")
     db.add(log)
     db.commit()
     db.refresh(log)
@@ -42,7 +42,7 @@ def sentinelone_sync_all(db: Session, provider: SentinelOneProvider) -> Sentinel
 
             row.site_name = stat.site_name
             row.protected_count = stat.protected_count
-            row.synced_at = datetime.utcnow()
+            row.synced_at = utc_now()
 
             # A manually-mapped site (or one auto-matched on a previous sync)
             # keeps its customer_id; only try auto-matching when it's unset,
@@ -80,7 +80,7 @@ def sentinelone_sync_all(db: Session, provider: SentinelOneProvider) -> Sentinel
         log.status = "failed"
         log.error_message = str(exc)
     finally:
-        log.finished_at = datetime.utcnow()
+        log.finished_at = utc_now()
         db.commit()
         db.refresh(log)
 

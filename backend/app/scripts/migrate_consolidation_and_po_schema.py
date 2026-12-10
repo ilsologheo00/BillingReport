@@ -14,9 +14,12 @@ Safe to re-run - skips whatever's already up to date.
 Usage (inside the backend container): python -m app.scripts.migrate_consolidation_and_po_schema
 """
 
+import logging
 import sqlite3
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 def main() -> None:
@@ -26,16 +29,16 @@ def main() -> None:
         customers_columns = {row[1] for row in conn.execute("PRAGMA table_info(customers)")}
         if "consolidate_license_lines" not in customers_columns:
             conn.execute("ALTER TABLE customers ADD COLUMN consolidate_license_lines BOOLEAN")
-            print("Added column: customers.consolidate_license_lines")
+            logger.info("Added column: customers.consolidate_license_lines")
         else:
-            print("customers.consolidate_license_lines already present.")
+            logger.info("customers.consolidate_license_lines already present.")
 
         po_columns = {row[1] for row in conn.execute("PRAGMA table_info(purchase_orders)")}
         if po_columns and "license_line_id" not in po_columns:
             conn.execute("DROP TABLE purchase_orders")
-            print("Dropped old-shaped purchase_orders table - create_all() will recreate it on startup.")
+            logger.info("Dropped old-shaped purchase_orders table - create_all() will recreate it on startup.")
         else:
-            print("purchase_orders already up to date (or doesn't exist yet).")
+            logger.info("purchase_orders already up to date (or doesn't exist yet).")
 
         conn.commit()
     finally:
@@ -43,4 +46,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

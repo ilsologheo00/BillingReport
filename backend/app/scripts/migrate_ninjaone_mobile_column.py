@@ -7,9 +7,12 @@ columns that already exist.
 Usage (inside the backend container): python -m app.scripts.migrate_ninjaone_mobile_column
 """
 
+import logging
 import sqlite3
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 def main() -> None:
@@ -27,10 +30,11 @@ def main() -> None:
         conn.close()
 
     if added:
-        print(f"Added columns: {', '.join(added)}")
+        logger.info("Added columns: %s", ", ".join(added))
     else:
-        print("No columns to add - already up to date.")
+        logger.info("No columns to add - already up to date.")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

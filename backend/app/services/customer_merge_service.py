@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -15,6 +14,7 @@ from app.models import (
 )
 from app.services.acronis_sync_service import apply_acronis_stats_to_customer
 from app.services.sentinelone_sync_service import apply_sentinelone_stats_to_customer
+from app.timeutil import utc_now
 
 # The only Customer fields that matter for recreating its identity on undo -
 # everything else (ninja_org_name, backup_*, etc.) is re-derived fresh from
@@ -51,7 +51,7 @@ def _recompute_provider_fields(db: Session, customer: Customer) -> None:
         customer.ninja_org_name = stat.org_name
         customer.device_count = stat.device_count
         customer.mobile_count = stat.mobile_count
-        customer.ninja_synced_at = datetime.utcnow()
+        customer.ninja_synced_at = utc_now()
     apply_acronis_stats_to_customer(
         customer, db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer.id).all()
     )
@@ -217,7 +217,7 @@ def undo_merge(db: Session, merge_log_id: int) -> Customer:
     _recompute_provider_fields(db, keep)
     _recompute_provider_fields(db, restored)
 
-    log.undone_at = datetime.utcnow()
+    log.undone_at = utc_now()
     db.commit()
     db.refresh(restored)
     return restored

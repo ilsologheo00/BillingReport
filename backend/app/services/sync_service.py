@@ -1,11 +1,11 @@
 from collections import defaultdict
-from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
 from app.models import Customer, LicenseLine, SyncLog
 from app.services.ion.base import IonApiError, IonLicenseLineDTO, IonProvider
+from app.timeutil import utc_now
 
 
 def _consolidate_lines(lines: list[IonLicenseLineDTO], no_consolidate_ion_ids: set[str]) -> list[IonLicenseLineDTO]:
@@ -50,7 +50,7 @@ def _consolidate_lines(lines: list[IonLicenseLineDTO], no_consolidate_ion_ids: s
 
 
 def sync_all(db: Session, provider: IonProvider) -> SyncLog:
-    log = SyncLog(started_at=datetime.utcnow(), status="running")
+    log = SyncLog(started_at=utc_now(), status="running")
     db.add(log)
     db.commit()
     db.refresh(log)
@@ -100,7 +100,7 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
             line.term_start = dto.term_start
             line.term_end = dto.term_end
             line.billing_period = dto.billing_period
-            line.last_synced_at = datetime.utcnow()
+            line.last_synced_at = utc_now()
             seen_ion_line_ids.add(dto.ion_line_id)
 
         db.flush()
@@ -124,7 +124,7 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
         log.status = "failed"
         log.error_message = str(exc)
     finally:
-        log.finished_at = datetime.utcnow()
+        log.finished_at = utc_now()
         db.commit()
         db.refresh(log)
 

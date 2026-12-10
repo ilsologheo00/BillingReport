@@ -1,14 +1,14 @@
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from app.models import Customer, NinjaOrgStat, NinjaSyncLog
 from app.services.name_matching import find_by_name, normalize_name, unique_normalized_index
 from app.services.ninjaone.base import NinjaApiError, NinjaOneProvider
+from app.timeutil import utc_now
 
 
 def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
-    log = NinjaSyncLog(started_at=datetime.utcnow(), status="running")
+    log = NinjaSyncLog(started_at=utc_now(), status="running")
     db.add(log)
     db.commit()
     db.refresh(log)
@@ -37,7 +37,7 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
 
             row.device_count = stat.device_count
             row.mobile_count = stat.mobile_count
-            row.synced_at = datetime.utcnow()
+            row.synced_at = utc_now()
 
             # A manually-mapped org (or one auto-matched on a previous sync)
             # keeps its customer_id; only try auto-matching when it's unset,
@@ -60,7 +60,7 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
             customer.ninja_org_name = stat.org_name
             customer.device_count = stat.device_count
             customer.mobile_count = stat.mobile_count
-            customer.ninja_synced_at = datetime.utcnow()
+            customer.ninja_synced_at = utc_now()
             matched += 1
 
         log.status = "success"
@@ -77,7 +77,7 @@ def ninjaone_sync_all(db: Session, provider: NinjaOneProvider) -> NinjaSyncLog:
         log.status = "failed"
         log.error_message = str(exc)
     finally:
-        log.finished_at = datetime.utcnow()
+        log.finished_at = utc_now()
         db.commit()
         db.refresh(log)
 
@@ -110,7 +110,7 @@ def create_standalone_customer_for_org(db: Session, org_name: str) -> NinjaOrgSt
     customer.ninja_org_name = row.org_name
     customer.device_count = row.device_count
     customer.mobile_count = row.mobile_count
-    customer.ninja_synced_at = datetime.utcnow()
+    customer.ninja_synced_at = utc_now()
 
     row.customer_id = customer.id
     db.commit()
@@ -132,7 +132,7 @@ def set_org_mapping(db: Session, org_name: str, customer_id: int | None) -> Ninj
         customer.ninja_org_name = row.org_name
         customer.device_count = row.device_count
         customer.mobile_count = row.mobile_count
-        customer.ninja_synced_at = datetime.utcnow()
+        customer.ninja_synced_at = utc_now()
 
     db.commit()
     db.refresh(row)
