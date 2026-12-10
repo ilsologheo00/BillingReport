@@ -9,6 +9,7 @@
 [RECENT]
 >wired::ai-agent{j-setup+j-new-project 2026-12-10}✓
 >opened::bugfix/01-problemi-di-gate{2026-12-10}
+@config::.00-secrets/backend.env{git-crypt; backend/.env gone}
 
 [DECISIONS]
 !MicrosoftAuth::Untouchable{only test}

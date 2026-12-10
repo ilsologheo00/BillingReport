@@ -3,7 +3,7 @@
 [ACTIVE]
 @task::bugfix/01-problemi-di-gate{plan tasks/01-problemi-di-gate/plan.md, 12 blocks, CVM run-2612101500}
 >01-untrack-local-settings✓{NinjaOne creds removed from .claude/settings.local.json; file untracked+gitignored}
-?02-env-into-secrets
+>02-env-into-secrets✓{backend/.env→.00-secrets/backend.env encrypted; config.py env_file abs path; compose+README; token urls→HttpUrl, cache path→Path (S105)}
 ?03-typed-models
 ?04-services-ruff-clean
 ?05-sync-generic-errors

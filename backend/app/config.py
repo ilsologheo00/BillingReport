@@ -1,8 +1,16 @@
+from pathlib import Path
+
+from pydantic import HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# In development the settings come from the git-crypt encrypted file
+# .00-secrets/backend.env at the repository root; in the container that file
+# does not exist and docker-compose's env_file provides the same variables.
+_SECRET_ENV_FILE = Path(__file__).resolve().parents[2] / ".00-secrets" / "backend.env"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=_SECRET_ENV_FILE, env_file_encoding="utf-8", extra="ignore")
 
     # App
     database_url: str = "sqlite:///./billing_report.db"
@@ -23,17 +31,17 @@ class Settings(BaseSettings):
 
     # ION integration
     ion_mode: str = "mock"  # "mock" | "live"
-    ion_token_url: str = "https://ion.tdsynnex.com/oauth/token"
+    ion_token_url: HttpUrl = HttpUrl("https://ion.tdsynnex.com/oauth/token")
     ion_base_url: str = "https://ion.tdsynnex.com"
     ion_account_id: str = ""
     ion_refresh_token: str = ""
-    ion_token_cache_path: str = ".ion_token_cache.json"
+    ion_token_cache_path: Path = Path(".ion_token_cache.json")
     ion_customers_path: str = "/api/v3/accounts/{account_id}/customers"
     ion_subscriptions_path: str = "/api/v3/accounts/{account_id}/subscriptions"
 
     # NinjaOne integration
     ninjaone_mode: str = "mock"  # "mock" | "live"
-    ninjaone_token_url: str = "https://app.ninjarmm.com/oauth/token"
+    ninjaone_token_url: HttpUrl = HttpUrl("https://app.ninjarmm.com/oauth/token")
     ninjaone_base_url: str = "https://app.ninjarmm.com"
     ninjaone_client_id: str = ""
     ninjaone_client_secret: str = ""

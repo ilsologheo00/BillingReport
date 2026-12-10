@@ -29,7 +29,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env      # edit ADMIN_USERNAME / ADMIN_PASSWORD / JWT_SECRET
+Copy-Item .env.example ..\.00-secrets\backend.env   # git-crypt encrypted; see below
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -42,14 +42,17 @@ Copy-Item .env.example .env
 npm run dev                       # http://localhost:5173
 ```
 
-Log in with the `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `backend/.env` (seeded
-into the database on first startup).
+The backend reads its configuration from `.00-secrets/backend.env`, encrypted in
+git by git-crypt (run `git-crypt unlock` on a fresh clone first). Set there
+`ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_AUDIENCE`, `ENTRA_ALLOWED_EMAILS` and
+the vendor credentials. Sign-in is Microsoft Entra ID: the frontend signs users
+in and the backend only validates their tokens.
 
 ## Switching to the real StreamOne ION API
 
 1. Obtain ION API credentials (client id/secret) and confirm the token and
    resource endpoint paths from ION's API documentation.
-2. In `backend/.env`, set:
+2. In `.00-secrets/backend.env`, set:
    ```
    ION_MODE=live
    ION_TOKEN_URL=...

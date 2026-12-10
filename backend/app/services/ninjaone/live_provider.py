@@ -92,7 +92,7 @@ class LiveNinjaOneProvider:
 
         try:
             with httpx.Client(timeout=30) as client:
-                resp = client.post(self._settings.ninjaone_token_url, data=payload)
+                resp = client.post(str(self._settings.ninjaone_token_url), data=payload)
                 resp.raise_for_status()
                 body = resp.json()
         except httpx.HTTPError as exc:
