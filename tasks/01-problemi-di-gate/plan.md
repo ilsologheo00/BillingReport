@@ -14,7 +14,7 @@ charged and the margin.
   `app/scripts/migrate_*.py` are one-off schema migrations run by hand. `app/security.py` validates
   Microsoft Entra ID tokens. The tests are in `backend/tests/` (pytest, `conftest.py` with an in-memory
   SQLite `db_session`, `client` and `auth_headers`). The venv is `backend/.venv`; `uv run` uses it (there is no pyproject.toml).
-- Frontend `frontend/`: React 18, TypeScript 5.9, Vite 5, react-router 6, MSAL browser. `src/api/*` are
+- Frontend `frontend/`: React 18, TypeScript 5.9, Vite 5, react-router (6, moved to 7 by block 11), MSAL browser. `src/api/*` are
   the hand-written fetch clients (`client.ts` `apiFetch`). `src/auth/*` holds the MSAL sign-in.
   `src/pages/*`, `src/components/*`, and the contexts in `src/i18n/`, `src/theme/`, `src/sync/`.
   The frontend has no test runner and this plan adds none: its blocks are checked by `npm run check` (tsc + eslint) and `npm run build`.
@@ -433,27 +433,32 @@ If an action or a criterion fails, the cause is found with Protocol D — `${CLA
 </block>
 
 <block id="11-react-router-advisory">
-## Step 11: Update react-router past the advisories
+## Step 11: Update react-router to v7, past the advisories
 
 <intro>
-`npm audit --omit=dev` reports `react-router` / `react-router-dom` 6.30.4: 1 high, 1 moderate
-(GHSA-wrjc-x8rr-h8h6 open redirect, GHSA-x8j4-g9rr-8j87 ReDoS in matchPath). The fixed versions are inside the 6.x line, and `package.json` declares `react-router-dom: ^6.26.0`.
+`npm audit --omit=dev` reports `react-router` / `react-router-dom`: 1 high, 1 moderate (GHSA-wrjc-x8rr-h8h6 open redirect,
+GHSA-7m2v-44vx-v55w open redirect, GHSA-x8j4-g9rr-8j87 ReDoS in matchPath, GHSA-337j-9hxr-rhxg SSR only).
+The vulnerable range is `6.0.0-alpha.0 - 7.17.0`: **no 6.x is patched**, the first fixed version is `7.18.7`
+(checked 2026-12-10 with `npm audit` and `npm view`). The user approved the move to v7 on 2026-12-10.
+`npm audit fix` already moved the lock to 6.30.6 within `^6.26.0`, still vulnerable.
+v7 needs `react`/`react-dom` `>=18` (the app has 18.3) and Node `>=20` (`frontend/Dockerfile` builds on `node:20-slim`).
+The app imports from `react-router-dom` only `BrowserRouter`, `Routes`, `Route`, `Navigate`, `Link`, `NavLink`, `useParams`
+(`src/App.tsx`, `src/auth/RequireAuth.tsx`, `src/pages/*`, `src/components/*`): all are exported by `react-router-dom` 7, unchanged.
 Files: `frontend/package.json`, `frontend/package-lock.json`.
 Precondition: block 10 (the frontend gate is green).
 </intro>
 
 <actions>
-- action: Run `(cd frontend && npm audit fix --omit=dev)`, which updates within the declared range, with no `--force`.
-- action: If `npm audit --omit=dev` still reports react-router, set `react-router-dom` in `package.json` to the lowest patched 6.x version that `npm audit` names, then run `npm install`.
+- action: Set `react-router-dom` in `frontend/package.json` to `^7.18.7` and run `(cd frontend && npm install)`. Keep importing from `react-router-dom`; touch no source file unless `npm run check` reports an error, which is then fixed at its cause.
 </actions>
 
 If an action or a criterion fails, the cause is found with Protocol D — `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/debug-protocol.md`, read in full — before any change.
 
 <success>
 - [ ] `(cd frontend && npm audit --omit=dev)` → "found 0 vulnerabilities"
-- [ ] `(cd frontend && npm ls react-router-dom)` shows a 6.x version
+- [ ] `(cd frontend && npm ls react-router-dom react-router)` shows 7.18.7 or later for both
 - [ ] Gate: `(cd frontend && npm run check)` · `ast-grep scan --globs '!externals/**' --globs '!**/*_pb2.py' --globs '!**/*_pb2_grpc.py'` → exit 0
-- [ ] Block tests: `(cd frontend && npm run check && npm run build)` → exit 0
+- [ ] Block tests: `(cd frontend && npm run check && npm run build)` → exit 0, with no build warning
 - [ ] Regression: `(cd backend && uv run pytest -x tests)` → all pass
 </success>
 </block>
