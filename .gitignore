@@ -4,3 +4,6 @@ git-crypt.key
 .cvm/
 .lsai/
 problem-chrome-dt/
+
+# Per-developer Claude Code settings (may hold local credentials)
+.claude/settings.local.json

@@ -1,4 +1,19 @@
 §MBEL:5.0
 
 [ACTIVE]
-@none
+@task::bugfix/01-problemi-di-gate{plan tasks/01-problemi-di-gate/plan.md, 12 blocks, CVM run-2612101500}
+>01-untrack-local-settings✓{NinjaOne creds removed from .claude/settings.local.json; file untracked+gitignored}
+?02-env-into-secrets
+?03-typed-models
+?04-services-ruff-clean
+?05-sync-generic-errors
+?06-mypy-services-providers
+?07-mypy-routers-app
+?08-mypy-ruff-tests
+?09-backend-pinned-deps
+?10-frontend-eslint-clean
+?11-react-router-advisory
+?12-nginx-docker-hardening
+
+[BLOCKERS]
+!User::rotate NinjaOne client secret{public on origin since d7851b4}
