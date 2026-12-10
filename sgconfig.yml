@@ -1,0 +1,4 @@
+# ast-grep config — from the ai-agent set (lint-rules/sgconfig.template.yml).
+ruleDirs:
+  - .ast-grep/_shared
+  - .ast-grep/shell
