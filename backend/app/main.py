@@ -35,8 +35,6 @@ app.include_router(purchase_orders.router)
 app.include_router(report.router)
 
 
-
-
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "ion_mode": settings.ion_mode}

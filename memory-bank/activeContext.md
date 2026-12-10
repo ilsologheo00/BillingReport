@@ -1,7 +1,7 @@
 §MBEL:5.0
 
 [STATE]
-@state::DEVELOP
+@state::CLOSE
 @plan::tasks/01-problemi-di-gate/plan.md
 @bug::01-problemi-di-gate
 @branch::bugfix/01-problemi-di-gate
