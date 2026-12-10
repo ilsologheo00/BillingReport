@@ -102,7 +102,7 @@ User decisions (DIAGNOSE, 2026-12-10):
 - [x] Bug reproduced
 - [x] Cause found, hypothesis approved
 - [x] Fix plan reviewed (plan.md)
-- [ ] Fixed (/dev:j-cvm-exec-plan)
+- [x] Fixed (/dev:j-cvm-exec-plan)
 - [ ] Closed (/dev:j-close)
 
 ## Follow-ups (out of this fix)
