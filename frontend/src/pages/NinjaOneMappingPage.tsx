@@ -64,10 +64,10 @@ function MappingRow({
         </select>
       </td>
       <td data-label={t("common.actions")}>
-        <button onClick={save} disabled={saving || !customerId}>
+        <button onClick={() => { void save(); }} disabled={saving || !customerId}>
           {saving ? t("common.saving") : t("common.save")}
         </button>{" "}
-        <button onClick={saveStandalone} disabled={saving}>
+        <button onClick={() => { void saveStandalone(); }} disabled={saving}>
           {t("ninjaMapping.noIonCustomer")}
         </button>
         {error && <span className="error-text small" role="alert">{error}</span>}
@@ -98,7 +98,7 @@ export function NinjaOneMappingPage() {
   }
 
   useEffect(() => {
-    refresh();
+    void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -5,8 +5,8 @@ interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   toggle: () => void;
-  // eslint-disable-next-line @typescript-eslint/ban-types -- widen for dynamic keys (e.g. `status.${status}`) while keeping autocomplete for literals
-  t: (key: TranslationKey | (string & {}), vars?: Record<string, string | number>) => string;
+  // Widened for dynamic keys (e.g. `status.${status}`) while keeping autocomplete for the literal keys.
+  t: (key: TranslationKey | (string & Record<never, never>), vars?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
@@ -19,7 +19,7 @@ function getInitialLang(): Lang {
 
 function interpolate(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match));
+  return template.replace(/\{(\w+)\}/g, (match: string, key: string) => (key in vars ? String(vars[key]) : match));
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

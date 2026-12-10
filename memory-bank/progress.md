@@ -11,7 +11,7 @@
 >07-mypy-routers-app✓{app/ mypy 0; routers typed (ORM return + response_model); AcronisOrgStatOut.from_row (one builder); security.py: from exc+dict[str,str]+str(name) only}
 >08-mypy-ruff-tests✓{BACKEND GATE GREEN ruff+mypy; tests typed+tests/db_helpers.reloaded; schemas ConfigDict; main lifespan; pytest warnings 11→1 (starlette httpx→httpx2, add in 09)}
 >09-backend-pinned-deps✓{requirements.lock (uv pip compile --universal, 30 pins); Dockerfile+pip-audit use lock; dev=-r lock+pytest+httpx2 (0 warnings); SQLAlchemy 2.0→2.1.10, FastAPI 0.166, schema DDL still identical}
-?10-frontend-eslint-clean
+>10-frontend-eslint-clean✓{FRONTEND GATE GREEN; void handlers; vite-env optional; client.ts unknown body; main.tsx root check; App.tsx lazy pages (bundle 512→478kB, 0 build warnings); auth: only void in AuthContext}
 ?11-react-router-advisory
 ?12-nginx-docker-hardening
 

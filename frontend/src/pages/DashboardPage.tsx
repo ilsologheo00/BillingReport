@@ -39,7 +39,7 @@ export function DashboardPage() {
   }
 
   useEffect(() => {
-    refresh();
+    void refresh();
     // Re-fetch whenever a sync completes anywhere in the app (buttons live in the sidebar now, not on this page).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);

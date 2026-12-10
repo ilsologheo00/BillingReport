@@ -24,8 +24,10 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (!res.ok) {
     let detail = res.statusText;
     try {
-      const body = await res.json();
-      detail = body.detail || detail;
+      const body: unknown = await res.json();
+      if (typeof body === "object" && body !== null && "detail" in body && typeof body.detail === "string" && body.detail !== "") {
+        detail = body.detail;
+      }
     } catch {
       // response had no JSON body
     }

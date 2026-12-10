@@ -58,7 +58,7 @@ function MergeControl({ customer, onMerged }: { customer: CustomerDetail; onMerg
           </option>
         ))}
       </select>
-      <button onClick={merge} disabled={merging || !otherId}>
+      <button onClick={() => { void merge(); }} disabled={merging || !otherId}>
         {merging ? t("customerDetail.merge.merging") : t("customerDetail.merge.button")}
       </button>
       {error && <span className="error-text small" role="alert">{error}</span>}
@@ -99,7 +99,7 @@ function MergeHistory({ customer, onUndone }: { customer: CustomerDetail; onUndo
                 date: new Date(log.merged_at).toLocaleString(lang),
               })}
             </span>
-            <button onClick={() => undo(log.id, log.merged_customer_name)} disabled={undoingId === log.id}>
+            <button onClick={() => { void undo(log.id, log.merged_customer_name); }} disabled={undoingId === log.id}>
               {undoingId === log.id ? t("customerDetail.mergeHistory.undoing") : t("customerDetail.mergeHistory.undo")}
             </button>
           </li>
@@ -143,7 +143,7 @@ function PriceCell({ customerId, line, onUpdated }: { customerId: number; line: 
         value={value}
         placeholder={t("customerDetail.setPricePlaceholder")}
         onChange={(e) => setValue(e.target.value)}
-        onBlur={save}
+        onBlur={() => { void save(); }}
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
@@ -186,7 +186,7 @@ function PoCell({ line, onUpdated }: { line: LicenseLine; onUpdated: () => void 
         title={value || undefined}
         placeholder={t("customerDetail.setPoPlaceholder")}
         onChange={(e) => setValue(e.target.value)}
-        onBlur={save}
+        onBlur={() => { void save(); }}
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
@@ -219,7 +219,7 @@ function ConsolidationToggle({ customer, onUpdated }: { customer: CustomerDetail
 
   return (
     <label className="consolidation-toggle" title={t("customerDetail.consolidateHint")}>
-      <input type="checkbox" checked={customer.consolidate_license_lines} onChange={toggle} disabled={saving} />
+      <input type="checkbox" checked={customer.consolidate_license_lines} onChange={() => { void toggle(); }} disabled={saving} />
       {t("customerDetail.consolidateToggle")}
       {error && <span className="error-text small" role="alert">{error}</span>}
     </label>
@@ -244,7 +244,7 @@ export function CustomerDetailPage() {
   }
 
   useEffect(() => {
-    refresh();
+    void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customerId]);
 
@@ -266,7 +266,7 @@ export function CustomerDetailPage() {
             </Link>
             <h1>{customer?.name ?? t("common.loading")}</h1>
           </div>
-          {customer && <MergeControl customer={customer} onMerged={refresh} />}
+          {customer && <MergeControl customer={customer} onMerged={() => { void refresh(); }} />}
         </header>
 
         {notice && (
@@ -278,9 +278,9 @@ export function CustomerDetailPage() {
         {customer && (
           <MergeHistory
             customer={customer}
-            onUndone={async (restoredName) => {
+            onUndone={(restoredName) => {
               setNotice(t("customerDetail.mergeHistory.undone", { name: restoredName }));
-              await refresh();
+              void refresh();
             }}
           />
         )}
@@ -423,7 +423,7 @@ export function CustomerDetailPage() {
               </div>
             </div>
 
-            <ConsolidationToggle customer={customer} onUpdated={refresh} />
+            <ConsolidationToggle customer={customer} onUpdated={() => { void refresh(); }} />
 
             <div className="table-scroll reveal">
             <table className="data-table">
@@ -449,14 +449,14 @@ export function CustomerDetailPage() {
                     <td data-label={t("customerDetail.table.qty")}>{line.quantity}</td>
                     <td data-label={t("customerDetail.table.unitCost")}><MoneyCell value={line.unit_cost} /></td>
                     <td data-label={t("customerDetail.table.unitPrice")}>
-                      <PriceCell customerId={customer.id} line={line} onUpdated={refresh} />
+                      <PriceCell customerId={customer.id} line={line} onUpdated={() => { void refresh(); }} />
                     </td>
                     <td data-label={t("common.margin")}>
                       <MarginBadge margin={line.total_margin} marginPct={line.margin_pct} />
                     </td>
                     <td data-label={t("customerDetail.table.billing")}>{line.billing_period ?? "—"}</td>
                     <td data-label={t("customerDetail.table.po")}>
-                      <PoCell line={line} onUpdated={refresh} />
+                      <PoCell line={line} onUpdated={() => { void refresh(); }} />
                     </td>
                   </tr>
                 ))}

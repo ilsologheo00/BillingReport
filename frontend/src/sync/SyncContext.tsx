@@ -41,7 +41,7 @@ function useSyncSlice<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sync = useCallback(async () => {
+  const runSync = useCallback(async () => {
     setSyncing(true);
     setError(null);
     try {
@@ -55,6 +55,10 @@ function useSyncSlice<T>(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
+
+  const sync = useCallback(() => {
+    void runSync();
+  }, [runSync]);
 
   return { lastSync, syncing, error, sync };
 }

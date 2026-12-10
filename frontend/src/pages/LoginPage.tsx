@@ -33,7 +33,7 @@ export function LoginPage() {
         <h1>Billing Report</h1>
         <p className="subtitle">{t("login.subtitle")}</p>
         {error && <div className="error-text" role="alert">{error}</div>}
-        <button type="button" onClick={handleSignIn} disabled={submitting}>
+        <button type="button" onClick={() => { void handleSignIn(); }} disabled={submitting}>
           {submitting ? t("login.signingIn") : t("login.signIn")}
         </button>
       </div>

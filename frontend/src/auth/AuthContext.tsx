@@ -16,7 +16,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    ensureMsalInitialized().then(() => {
+    void ensureMsalInitialized().then(() => {
       setAccount(getActiveAccount());
       setReady(true);
     });
