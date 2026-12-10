@@ -45,7 +45,7 @@
 @test-slow: (cd backend && uv run pytest -x tests)
 @test-e2e: none
 @bench: none
-@gate-final: (cd backend && uv run ruff check . && uv run mypy .) && (cd frontend && npm run check) && git ls-files -z '*.sh' | LC_ALL=C.UTF-8 xargs -0 -r shellcheck --severity=warning && ast-grep scan --globs '!externals/**' --globs '!**/*_pb2.py' --globs '!**/*_pb2_grpc.py' && (cd backend && uv run pytest -x tests) && (cd backend && uvx pip-audit -r requirements.txt) && (cd frontend && npm run build)
+@gate-final: (cd backend && uv run ruff check . && uv run mypy .) && (cd frontend && npm run check) && git ls-files -z '*.sh' | LC_ALL=C.UTF-8 xargs -0 -r shellcheck --severity=warning && ast-grep scan --globs '!externals/**' --globs '!**/*_pb2.py' --globs '!**/*_pb2_grpc.py' && (cd backend && uv run pytest -x tests) && (cd backend && uvx pip-audit -r requirements.lock) && (cd frontend && npm run build)
 
 ## Run
 @start-backend: cd backend; uv run uvicorn app.main:app --reload --port 8000

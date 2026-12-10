@@ -12,6 +12,7 @@
 @config::.00-secrets/backend.env{git-crypt; backend/.env gone}
 @models::SQLAlchemy 2.0 typed{Mapped[]+mapped_column; ¬Column style}
 @gate::backend ruff+mypy ✓{block 08}; frontend eslint ✗{block 10}
+@deps::backend/requirements.lock pinned{regen: uv pip compile requirements.txt --universal --python-version 3.12 -o requirements.lock}
 
 [DECISIONS]
 !MicrosoftAuth::Untouchable{only test}

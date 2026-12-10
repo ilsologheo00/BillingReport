@@ -74,6 +74,7 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
         no_consolidate_ion_ids = {
             ion_id
             for (ion_id,) in db.query(Customer.ion_customer_id).filter(Customer.consolidate_license_lines.is_(False))
+            if ion_id is not None  # a customer with no ION id has no ION lines to keep apart
         }
 
         raw_lines = [

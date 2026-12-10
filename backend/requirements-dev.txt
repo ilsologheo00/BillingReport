@@ -1,3 +1,6 @@
--r requirements.txt
+-r requirements.lock
 ruff
 mypy
+pytest>=8.0
+# starlette.testclient (FastAPI TestClient) warns on plain httpx and asks for httpx2
+httpx2
