@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api/report", tags=["report"])
 
 
 @router.get("/summary", response_model=ReportSummaryOut)
-def report_summary(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def report_summary(db: Session = Depends(get_db), _user: dict[str, str] = Depends(get_current_user)) -> ReportSummaryOut:
     customers = db.query(Customer).all()
     prices = sell_price_lookup(db.query(SellPrice).all())
 

@@ -20,7 +20,7 @@ def _jwks_client() -> jwt.PyJWKClient:
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-) -> dict:
+) -> dict[str, str]:
     unauthorized = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials")
     if credentials is None:
         raise unauthorized
@@ -48,11 +48,11 @@ def get_current_user(
             raise jwt.InvalidIssuerError(f"issuer {claims.get('iss')!r} not in {valid_issuers}")
     except jwt.PyJWTError as exc:
         logger.warning("Rejected Entra ID token (audience=%s, valid issuers=%s): %s", audience, valid_issuers, exc)
-        raise unauthorized
+        raise unauthorized from exc
 
     identity = (claims.get("preferred_username") or claims.get("upn") or "").lower()
     allowed = {email.strip().lower() for email in settings.entra_allowed_emails.split(",") if email.strip()}
     if allowed and identity not in allowed:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This Microsoft account is not authorized for this app")
 
-    return {"email": identity, "name": claims.get("name", identity)}
+    return {"email": identity, "name": str(claims.get("name", identity))}

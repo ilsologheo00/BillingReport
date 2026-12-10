@@ -1,8 +1,11 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from pydantic import BaseModel
+
+if TYPE_CHECKING:
+    from app.models import AcronisOrgStat
 
 
 class SyncLogResponse(BaseModel):
@@ -96,6 +99,13 @@ class AcronisOrgStatOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+    @classmethod
+    def from_row(cls, row: "AcronisOrgStat") -> "AcronisOrgStatOut":
+        """Read a stored tenant row; a NULL in a field the API declares required fails here, with the field named."""
+        out = cls.model_validate(row)
+        out.customer_name = row.customer.name if row.customer is not None else None
+        return out
 
 
 class CustomerDetailOut(BaseModel):

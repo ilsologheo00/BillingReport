@@ -1,3 +1,6 @@
+from datetime import datetime
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -25,20 +28,27 @@ from app.services.margin_service import (
 router = APIRouter(prefix="/api/customers", tags=["customers"])
 
 
-def _backup_available_bytes(customer: Customer):
+def _required_timestamp(value: datetime | None, column: str, row_id: int) -> datetime:
+    """The API declares this timestamp required; every write sets it, so a NULL is a damaged row."""
+    if value is None:
+        raise ValueError(f"{column} is NULL for row {row_id}")
+    return value
+
+
+def _backup_available_bytes(customer: Customer) -> Decimal | None:
     if customer.backup_total_bytes is None or customer.backup_used_bytes is None:
         return None
     return customer.backup_total_bytes - customer.backup_used_bytes
 
 
-def _dr_storage_available_bytes(customer: Customer):
+def _dr_storage_available_bytes(customer: Customer) -> Decimal | None:
     if customer.dr_storage_total_bytes is None or customer.dr_storage_used_bytes is None:
         return None
     return customer.dr_storage_total_bytes - customer.dr_storage_used_bytes
 
 
 @router.get("", response_model=list[CustomerSummaryOut])
-def list_customers(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def list_customers(db: Session = Depends(get_db), _user: dict[str, str] = Depends(get_current_user)) -> list[CustomerSummaryOut]:
     customers = db.query(Customer).order_by(Customer.name).all()
     prices = sell_price_lookup(db.query(SellPrice).all())
 
@@ -116,7 +126,7 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
             term_start=lm.line.term_start,
             term_end=lm.line.term_end,
             billing_period=lm.line.billing_period,
-            last_synced_at=lm.line.last_synced_at,
+            last_synced_at=_required_timestamp(lm.line.last_synced_at, "license_lines.last_synced_at", lm.line.id),
             po_name=(po.po_name if (po := purchase_orders.get(lm.line.id)) else None),
         )
         for lm in margins
@@ -146,30 +156,18 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
         dr_storage_available_bytes=_dr_storage_available_bytes(customer),
         consolidate_license_lines=customer.consolidate_license_lines is not False,
         merge_history=[
-            CustomerMergeLogOut(id=log.id, merged_customer_name=log.merged_customer_name, merged_at=log.merged_at)
+            CustomerMergeLogOut.model_validate(log)
             for log in merge_logs
         ],
         acronis_tenants=[
-            AcronisOrgStatOut(
-                tenant_id=tenant.tenant_id,
-                tenant_name=tenant.tenant_name,
-                backup_total_bytes=tenant.backup_total_bytes,
-                backup_used_bytes=tenant.backup_used_bytes,
-                backup_server_count=tenant.backup_server_count,
-                backup_workstation_count=tenant.backup_workstation_count,
-                backup_vm_count=tenant.backup_vm_count,
-                backup_mailboxes_count=tenant.backup_mailboxes_count,
-                synced_at=tenant.synced_at,
-                customer_id=tenant.customer_id,
-                customer_name=customer.name,
-            )
+            AcronisOrgStatOut.from_row(tenant)
             for tenant in acronis_tenants
         ],
     )
 
 
 @router.get("/{customer_id}", response_model=CustomerDetailOut)
-def get_customer(customer_id: int, db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def get_customer(customer_id: int, db: Session = Depends(get_db), _user: dict[str, str] = Depends(get_current_user)) -> CustomerDetailOut:
     return _customer_detail(db, customer_id)
 
 
@@ -177,8 +175,8 @@ def get_customer(customer_id: int, db: Session = Depends(get_db), _user: dict = 
 def merge_customer(
     payload: CustomerMergeRequest,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
-):
+    _user: dict[str, str] = Depends(get_current_user),
+) -> CustomerDetailOut:
     try:
         merge_customers(db, payload.keep_customer_id, payload.merge_customer_id)
     except ValueError as exc:
@@ -190,8 +188,8 @@ def merge_customer(
 def undo_customer_merge(
     merge_log_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
-):
+    _user: dict[str, str] = Depends(get_current_user),
+) -> CustomerDetailOut:
     try:
         restored = undo_merge(db, merge_log_id)
     except ValueError as exc:
@@ -204,8 +202,8 @@ def set_consolidation(
     customer_id: int,
     payload: CustomerConsolidationUpdate,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
-):
+    _user: dict[str, str] = Depends(get_current_user),
+) -> CustomerDetailOut:
     customer = db.query(Customer).filter(Customer.id == customer_id).first()
     if customer is None:
         raise HTTPException(status_code=404, detail="Customer not found")

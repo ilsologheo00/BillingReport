@@ -26,10 +26,10 @@ app.include_router(report.router)
 
 
 @app.on_event("startup")
-def on_startup():
+def on_startup() -> None:
     Base.metadata.create_all(bind=engine)
 
 
 @app.get("/api/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok", "ion_mode": settings.ion_mode}

@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/prices", tags=["prices"])
 
 
 @router.put("")
-def upsert_price(payload: SellPriceUpsert, db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def upsert_price(payload: SellPriceUpsert, db: Session = Depends(get_db), _user: dict[str, str] = Depends(get_current_user)) -> dict[str, int | str]:
     customer = db.query(Customer).filter(Customer.id == payload.customer_id).first()
     if customer is None:
         raise HTTPException(status_code=404, detail="Customer not found")

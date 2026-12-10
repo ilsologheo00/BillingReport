@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/purchase-orders", tags=["purchase-orders"])
 
 
 @router.put("")
-def upsert_purchase_order(payload: PurchaseOrderUpsert, db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def upsert_purchase_order(payload: PurchaseOrderUpsert, db: Session = Depends(get_db), _user: dict[str, str] = Depends(get_current_user)) -> dict[str, int | str]:
     line = db.query(LicenseLine).filter(LicenseLine.id == payload.license_line_id).first()
     if line is None:
         raise HTTPException(status_code=404, detail="License line not found")
