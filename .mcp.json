@@ -18,6 +18,16 @@
         "CVM_LOG_LEVEL": "info",
         "CVM_SANDBOX_PATHS": "."
       }
+    },
+    "ui-ticket-mcp": {
+      "command": "uvx",
+      "args": [
+        "ui-ticket-mcp"
+      ],
+      "env": {
+        "PROJECT_ROOT": ".",
+        "REVIEW_PORT": "3201"
+      }
     }
   }
 }

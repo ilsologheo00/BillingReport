@@ -13,7 +13,9 @@ Backend::backend/.venv{uv pip install -r requirements-dev.txt ← requirements.l
 Frontend::npm install in frontend/
 Config::.00-secrets/backend.env{backend, git-crypt; compose env_file}+frontend/.env{public VITE_* only}{←.env.example}
 Secrets::git-crypt .00-secrets/{backend.env}; key in password manager; .claude/settings.local.json gitignored
-MCP::lsai{own code}+xmp4{libraries}+cvm{plans}
+MCP::lsai{own code}+xmp4{libraries}+cvm{plans}+ui-ticket-mcp{browser review panel, REVIEW_PORT 3201, .reviews/ gitignored}
+UiTicket::ui-ticket-panel devDependency, loaded in main.tsx only if import.meta.env.DEV{¬dist ¬Docker}
+!LicenseException::ui-ticket-panel CC-BY-NC-4.0 + ui-ticket-mcp unlicensed{dev-only; approved by user 2026-12-10, principles 6.4}
 
 [COMMANDS]
 Run backend::cd backend; uv run uvicorn app.main:app --reload --port 8000

@@ -7,3 +7,5 @@ problem-chrome-dt/
 
 # Per-developer Claude Code settings (may hold local credentials)
 .claude/settings.local.json
+# ui-ticket-mcp review database (per machine)
+.reviews/
