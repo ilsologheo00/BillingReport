@@ -12,6 +12,7 @@ this provider is device inventory only now.
 """
 
 import time
+from typing import Any
 
 import httpx
 
@@ -34,26 +35,26 @@ _NON_AGENT_NODE_CLASSES = {"VMWARE_VM_GUEST", "VMWARE_VM_HOST"}
 _MOBILE_NODE_CLASSES = {"ANDROID", "APPLE_IOS", "APPLE_IPADOS"}
 
 
-def _has_agent(device: dict) -> bool:
+def _has_agent(device: dict[str, Any]) -> bool:
     node_class = str(device.get("nodeClass", ""))
     if node_class.startswith("NMS_"):
         return False
     return node_class not in _NON_AGENT_NODE_CLASSES
 
 
-def _is_mobile(device: dict) -> bool:
+def _is_mobile(device: dict[str, Any]) -> bool:
     return str(device.get("nodeClass", "")) in _MOBILE_NODE_CLASSES
 
 
 class LiveNinjaOneProvider:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._token: str | None = None
         self._token_expires_at: float = 0.0
 
     def get_org_stats(self) -> list[NinjaOrgStatsDTO]:
         orgs = self._get_all_pages("/v2/organizations")
-        org_name_by_id = {str(org.get("id")): org.get("name", "") for org in orgs}
+        org_name_by_id = {str(org.get("id")): str(org.get("name", "")) for org in orgs}
 
         devices = self._get_all_pages("/v2/devices", after_field="id")
         device_count_by_org: dict[str, int] = {}
@@ -67,7 +68,7 @@ class LiveNinjaOneProvider:
             else:
                 device_count_by_org[org_id] = device_count_by_org.get(org_id, 0) + 1
 
-        results = []
+        results: list[NinjaOrgStatsDTO] = []
         for org_id, org_name in org_name_by_id.items():
             results.append(NinjaOrgStatsDTO(
                 org_name=org_name,
@@ -98,17 +99,21 @@ class LiveNinjaOneProvider:
         except httpx.HTTPError as exc:
             raise NinjaApiError(f"Failed to obtain NinjaOne access token: {exc}") from exc
 
+        if not isinstance(body, dict):
+            raise NinjaApiError("NinjaOne token response is not a JSON object")
         token = body.get("access_token")
-        if not token:
+        if not isinstance(token, str) or not token:
             raise NinjaApiError("NinjaOne token response did not contain an access_token")
 
         self._token = token
         self._token_expires_at = now + int(body.get("expires_in", 3600))
         return token
 
-    def _get_all_pages(self, path: str, after_field: str | None = None, cursor_field: str | None = None) -> list[dict]:
-        results: list[dict] = []
-        params: dict = {}
+    def _get_all_pages(
+        self, path: str, after_field: str | None = None, cursor_field: str | None = None
+    ) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
+        params: dict[str, Any] = {}
         while True:
             data = self._get(path, params)
             batch = data.get("results", data) if isinstance(data, dict) else data
@@ -127,7 +132,7 @@ class LiveNinjaOneProvider:
                 break
         return results
 
-    def _get(self, path: str, params: dict | None = None) -> dict | list:
+    def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any] | list[Any]:
         token = self._fetch_token()
         url = f"{self._settings.ninjaone_base_url.rstrip('/')}{path}"
         headers = {"Authorization": f"Bearer {token}"}
@@ -141,8 +146,12 @@ class LiveNinjaOneProvider:
                     last_error = NinjaApiError(f"NinjaOne returned {resp.status_code} for {url}")
                     continue
                 resp.raise_for_status()
-                return resp.json()
+                body = resp.json()
             except httpx.HTTPError as exc:
                 last_error = NinjaApiError(f"NinjaOne request to {url} failed: {exc}")
+                continue
+            if not isinstance(body, (dict, list)):
+                raise NinjaApiError(f"NinjaOne returned an unexpected JSON body for {url}")
+            return body
 
         raise last_error or NinjaApiError(f"NinjaOne request to {url} failed")

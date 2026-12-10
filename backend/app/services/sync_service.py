@@ -29,7 +29,7 @@ def _consolidate_lines(lines: list[IonLicenseLineDTO], no_consolidate_ion_ids: s
     consolidated = list(passthrough)
     for (ion_customer_id, sku), group in groups.items():
         total_quantity = sum(dto.quantity for dto in group)
-        total_cost = sum(dto.unit_cost * dto.quantity for dto in group)
+        total_cost = sum((dto.unit_cost * dto.quantity for dto in group), Decimal("0"))
         weighted_unit_cost = total_cost / total_quantity if total_quantity else Decimal("0")
         term_starts = [dto.term_start for dto in group if dto.term_start is not None]
         term_ends = [dto.term_end for dto in group if dto.term_end is not None]
@@ -60,7 +60,7 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
 
     try:
         customers = provider.get_customers()
-        customer_id_by_ion_id = {}
+        customer_id_by_ion_id: dict[str, int] = {}
         for dto in customers:
             customer = db.query(Customer).filter(Customer.ion_customer_id == dto.ion_customer_id).first()
             if customer is None:
@@ -81,30 +81,30 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
             if dto.unit_cost != 0 and dto.quantity != 0 and dto.billing_period != "one_time"
         ]
         lines = _consolidate_lines(raw_lines, no_consolidate_ion_ids)
-        seen_ion_line_ids = set()
-        for dto in lines:
-            customer_id = customer_id_by_ion_id.get(dto.ion_customer_id)
+        seen_ion_line_ids: set[str] = set()
+        for line_dto in lines:
+            customer_id = customer_id_by_ion_id.get(line_dto.ion_customer_id)
             if customer_id is None:
                 # License line references a customer ION didn't include in get_customers();
                 # skip rather than fail the whole sync.
                 continue
 
-            line = db.query(LicenseLine).filter(LicenseLine.ion_line_id == dto.ion_line_id).first()
+            line = db.query(LicenseLine).filter(LicenseLine.ion_line_id == line_dto.ion_line_id).first()
             if line is None:
-                line = LicenseLine(ion_line_id=dto.ion_line_id)
+                line = LicenseLine(ion_line_id=line_dto.ion_line_id)
                 db.add(line)
 
             line.customer_id = customer_id
-            line.sku = dto.sku
-            line.product_name = dto.product_name
-            line.vendor = dto.vendor
-            line.quantity = dto.quantity
-            line.unit_cost = dto.unit_cost
-            line.term_start = dto.term_start
-            line.term_end = dto.term_end
-            line.billing_period = dto.billing_period
+            line.sku = line_dto.sku
+            line.product_name = line_dto.product_name
+            line.vendor = line_dto.vendor
+            line.quantity = line_dto.quantity
+            line.unit_cost = line_dto.unit_cost
+            line.term_start = line_dto.term_start
+            line.term_end = line_dto.term_end
+            line.billing_period = line_dto.billing_period
             line.last_synced_at = utc_now()
-            seen_ion_line_ids.add(dto.ion_line_id)
+            seen_ion_line_ids.add(line_dto.ion_line_id)
 
         db.flush()
 

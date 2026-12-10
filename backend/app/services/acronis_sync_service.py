@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
@@ -10,14 +11,27 @@ from app.timeutil import utc_now
 logger = logging.getLogger(__name__)
 
 
-def _summed_capacity(stats: list[AcronisOrgStat], attr: str) -> int | None:
+def _summed_capacity(values: list[Decimal | None]) -> Decimal | None:
     """Sum a total/quota field across tenants, e.g. backup_total_bytes - but
     if any contributing tenant has no fixed cap (None, per-workload billing),
     the combined total is unknown too rather than a partial number."""
-    values = [getattr(stat, attr) for stat in stats]
     if any(value is None for value in values):
         return None
-    return sum(values)
+    return sum((value for value in values if value is not None), Decimal(0))
+
+
+def _summed_bytes(values: list[Decimal | None]) -> Decimal:
+    """Sum a used-bytes field across tenants; a tenant with no value stored counts as 0."""
+    return sum((value or Decimal(0) for value in values), Decimal(0))
+
+
+def _summed_count(values: list[int | None]) -> int:
+    """Sum a machine/seat count across tenants; a tenant with no value stored counts as 0."""
+    return sum(value or 0 for value in values)
+
+
+def _bytes_or_none(value: int | None) -> Decimal | None:
+    return Decimal(value) if value is not None else None
 
 
 def apply_acronis_stats_to_customer(customer: Customer, stats: list[AcronisOrgStat]) -> None:
@@ -42,15 +56,15 @@ def apply_acronis_stats_to_customer(customer: Customer, stats: list[AcronisOrgSt
     customer.acronis_tenant_name = stats[0].tenant_name if len(stats) == 1 else ", ".join(
         sorted(stat.tenant_name for stat in stats)
     )
-    customer.backup_total_bytes = _summed_capacity(stats, "backup_total_bytes")
-    customer.backup_used_bytes = sum(stat.backup_used_bytes for stat in stats)
-    customer.backup_server_count = sum(stat.backup_server_count for stat in stats)
-    customer.backup_workstation_count = sum(stat.backup_workstation_count for stat in stats)
-    customer.backup_vm_count = sum(stat.backup_vm_count for stat in stats)
-    customer.backup_mailboxes_count = sum(stat.backup_mailboxes_count for stat in stats)
-    customer.dr_storage_total_bytes = _summed_capacity(stats, "dr_storage_total_bytes")
-    customer.dr_storage_used_bytes = sum(stat.dr_storage_used_bytes for stat in stats)
-    customer.acronis_synced_at = max(stat.synced_at for stat in stats)
+    customer.backup_total_bytes = _summed_capacity([stat.backup_total_bytes for stat in stats])
+    customer.backup_used_bytes = _summed_bytes([stat.backup_used_bytes for stat in stats])
+    customer.backup_server_count = _summed_count([stat.backup_server_count for stat in stats])
+    customer.backup_workstation_count = _summed_count([stat.backup_workstation_count for stat in stats])
+    customer.backup_vm_count = _summed_count([stat.backup_vm_count for stat in stats])
+    customer.backup_mailboxes_count = _summed_count([stat.backup_mailboxes_count for stat in stats])
+    customer.dr_storage_total_bytes = _summed_capacity([stat.dr_storage_total_bytes for stat in stats])
+    customer.dr_storage_used_bytes = _summed_bytes([stat.dr_storage_used_bytes for stat in stats])
+    customer.acronis_synced_at = max((stat.synced_at for stat in stats if stat.synced_at is not None), default=None)
 
 
 def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
@@ -82,14 +96,14 @@ def acronis_sync_all(db: Session, provider: AcronisProvider) -> AcronisSyncLog:
                 org_rows[stat.tenant_id] = row
 
             row.tenant_name = stat.tenant_name
-            row.backup_total_bytes = stat.backup_total_bytes
-            row.backup_used_bytes = stat.backup_used_bytes
+            row.backup_total_bytes = _bytes_or_none(stat.backup_total_bytes)
+            row.backup_used_bytes = Decimal(stat.backup_used_bytes)
             row.backup_server_count = stat.backup_server_count
             row.backup_workstation_count = stat.backup_workstation_count
             row.backup_vm_count = stat.backup_vm_count
             row.backup_mailboxes_count = stat.backup_mailboxes_count
-            row.dr_storage_total_bytes = stat.dr_storage_total_bytes
-            row.dr_storage_used_bytes = stat.dr_storage_used_bytes
+            row.dr_storage_total_bytes = _bytes_or_none(stat.dr_storage_total_bytes)
+            row.dr_storage_used_bytes = Decimal(stat.dr_storage_used_bytes)
             row.synced_at = utc_now()
 
             # A manually-mapped tenant (or one auto-matched on a previous

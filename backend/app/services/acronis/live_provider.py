@@ -51,7 +51,7 @@ import base64
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import httpx
 
@@ -87,12 +87,12 @@ class LiveAcronisProvider:
         )
         customer_tenants = [t for t in tenants if t.get("kind") == "customer"]
 
-        def fetch_one(tenant: dict) -> AcronisTenantStatsDTO:
-            tenant_id = tenant["id"]
+        def fetch_one(tenant: dict[str, Any]) -> AcronisTenantStatsDTO:
+            tenant_id = str(tenant["id"])
             usage = self._get_usages(tenant_id)
             return AcronisTenantStatsDTO(
                 tenant_id=tenant_id,
-                tenant_name=tenant.get("name", ""),
+                tenant_name=str(tenant.get("name", "")),
                 backup_total_bytes=usage.storage_total_bytes,
                 backup_used_bytes=usage.storage_used_bytes,
                 backup_server_count=usage.server_count,
@@ -118,7 +118,7 @@ class LiveAcronisProvider:
         data = self._get(self._account_url(f"/tenants/{tenant_id}/usages"))
         items = data.get("items", []) if isinstance(data, dict) else []
 
-        def active_item(usage_name: str) -> dict | None:
+        def active_item(usage_name: str) -> dict[str, Any] | None:
             return next(
                 (i for i in items if i.get("usage_name") == usage_name and (i.get("offering_item") or {}).get("status") == 1),
                 None,
@@ -184,8 +184,10 @@ class LiveAcronisProvider:
         if body is None:
             raise last_error or AcronisApiError("Failed to obtain Acronis access token")
 
+        if not isinstance(body, dict):
+            raise AcronisApiError("Acronis token response is not a JSON object")
         token = body.get("access_token")
-        if not token:
+        if not isinstance(token, str) or not token:
             raise AcronisApiError("Acronis token response did not contain an access_token")
 
         self._token = token
@@ -202,12 +204,13 @@ class LiveAcronisProvider:
             payload_b64 = access_token.split(".")[1]
             padded = payload_b64 + "=" * (-len(payload_b64) % 4)
             claims = json.loads(base64.urlsafe_b64decode(padded))
-            return claims.get("owner_tuid")
         except (IndexError, ValueError):
             return None
+        owner = claims.get("owner_tuid") if isinstance(claims, dict) else None
+        return owner if isinstance(owner, str) else None
 
-    def _get_all_pages(self, url: str, params: dict) -> list[dict]:
-        results: list[dict] = []
+    def _get_all_pages(self, url: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
         page_params = dict(params)
         while True:
             data = self._get(url, page_params)
@@ -221,7 +224,7 @@ class LiveAcronisProvider:
             page_params = {**params, "after": after}
         return results
 
-    def _get(self, url: str, params: dict | None = None) -> dict | list:
+    def _get(self, url: str, params: dict[str, Any] | None = None) -> dict[str, Any] | list[Any]:
         token = self._fetch_token()
         headers = {"Authorization": f"Bearer {token}"}
 
@@ -234,8 +237,12 @@ class LiveAcronisProvider:
                     last_error = AcronisApiError(f"Acronis returned {resp.status_code} for {url}")
                     continue
                 resp.raise_for_status()
-                return resp.json()
+                body = resp.json()
             except httpx.HTTPError as exc:
                 last_error = AcronisApiError(f"Acronis request to {url} failed: {exc}")
+                continue
+            if not isinstance(body, (dict, list)):
+                raise AcronisApiError(f"Acronis returned an unexpected JSON body for {url}")
+            return body
 
         raise last_error or AcronisApiError(f"Acronis request to {url} failed")

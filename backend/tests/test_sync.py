@@ -118,3 +118,10 @@ def test_trigger_sync_unexpected_error_returns_502_without_detail(
 
     assert response.status_code == 502
     assert _INTERNAL_DETAIL not in response.json()["detail"]
+
+
+def test_mock_ion_provider_license_lines_unit_cost_is_decimal() -> None:
+    lines = MockIonProvider().get_license_lines()
+
+    assert lines
+    assert all(isinstance(line.unit_cost, Decimal) for line in lines)

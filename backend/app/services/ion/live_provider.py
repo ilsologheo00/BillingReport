@@ -11,8 +11,10 @@ one was already consumed.
 
 import json
 import time
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -21,17 +23,17 @@ from app.services.ion.base import IonApiError, IonCustomerDTO, IonLicenseLineDTO
 
 
 class LiveIonProvider:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._token: str | None = None
         self._token_expires_at: float = 0.0
 
     def get_customers(self) -> list[IonCustomerDTO]:
         path = self._settings.ion_customers_path.format(account_id=self._settings.ion_account_id)
-        results = []
-        page_token = None
+        results: list[dict[str, Any]] = []
+        page_token: str | None = None
         while True:
-            params = {"page_size": 200}
+            params: dict[str, str | int] = {"page_size": 200}
             if page_token:
                 params["page_token"] = page_token
             data = self._get(path, params)
@@ -43,11 +45,11 @@ class LiveIonProvider:
 
     def get_license_lines(self) -> list[IonLicenseLineDTO]:
         path = self._settings.ion_subscriptions_path.format(account_id=self._settings.ion_account_id)
-        results = []
+        results: list[dict[str, Any]] = []
         offset = 0
         limit = 100
         while True:
-            params = {"pagination.limit": limit, "pagination.offset": offset}
+            params: dict[str, str | int] = {"pagination.limit": limit, "pagination.offset": offset}
             data = self._get(path, params)
             batch = data.get("items", [])
             results.extend(batch)
@@ -63,7 +65,7 @@ class LiveIonProvider:
 
     # -- internals -----------------------------------------------------
 
-    def _map_customer(self, raw: dict) -> IonCustomerDTO:
+    def _map_customer(self, raw: dict[str, Any]) -> IonCustomerDTO:
         # customerId referenced by subscriptions is the trailing segment of `name`
         # (e.g. "accounts/24549/customers/446444"), not the `uid` field.
         name = raw.get("name", "")
@@ -73,8 +75,8 @@ class LiveIonProvider:
             name=raw.get("customerOrganization") or raw.get("customerName", ""),
         )
 
-    def _map_line(self, raw: dict) -> IonLicenseLineDTO:
-        def _parse_date(value):
+    def _map_line(self, raw: dict[str, Any]) -> IonLicenseLineDTO:
+        def _parse_date(value: object) -> date | None:
             if not value:
                 return None
             return datetime.fromisoformat(str(value).replace("Z", "+00:00")).date()
@@ -99,7 +101,7 @@ class LiveIonProvider:
             product_name=raw.get("subscriptionName", ""),
             vendor=str(raw.get("cloudProviderId", "")),
             quantity=quantity,
-            unit_cost=unit_cost,
+            unit_cost=Decimal(str(unit_cost)),
             term_start=_parse_date(raw.get("subscriptionStartDate")),
             term_end=_parse_date(raw.get("subscriptionEndDate")),
             billing_period=raw.get("subscriptionBillingCycle"),
@@ -113,13 +115,16 @@ class LiveIonProvider:
             path = Path(__file__).resolve().parents[3] / path
         return path
 
-    def _load_cache(self) -> dict:
+    def _load_cache(self) -> dict[str, Any]:
         path = self._cache_path()
         if path.exists():
             try:
-                return json.loads(path.read_text())
+                cache = json.loads(path.read_text())
             except (json.JSONDecodeError, OSError):
-                pass
+                # An unreadable cache is the same as no cache: the refresh token from settings is used.
+                return {}
+            if isinstance(cache, dict):
+                return cache
         return {}
 
     def _save_cache(self, refresh_token: str, access_token: str, expires_at: float) -> None:
@@ -158,9 +163,11 @@ class LiveIonProvider:
         except httpx.HTTPError as exc:
             raise IonApiError(f"Failed to obtain ION access token: {exc}") from exc
 
+        if not isinstance(body, dict):
+            raise IonApiError("ION token response is not a JSON object")
         token = body.get("access_token")
         new_refresh_token = body.get("refresh_token")
-        if not token or not new_refresh_token:
+        if not isinstance(token, str) or not token or not isinstance(new_refresh_token, str) or not new_refresh_token:
             raise IonApiError("ION token response missing access_token or refresh_token")
 
         expires_at = now + int(body.get("expires_in", 7200))
@@ -170,7 +177,7 @@ class LiveIonProvider:
         self._token_expires_at = expires_at
         return token
 
-    def _get(self, path: str, params: dict | None = None) -> dict | list:
+    def _get(self, path: str, params: dict[str, str | int] | None = None) -> dict[str, Any]:
         token = self._fetch_token()
         url = f"{self._settings.ion_base_url.rstrip('/')}{path}"
         headers = {"Authorization": f"Bearer {token}"}
@@ -184,8 +191,12 @@ class LiveIonProvider:
                     last_error = IonApiError(f"ION returned {resp.status_code} for {url}")
                     continue
                 resp.raise_for_status()
-                return resp.json()
+                body = resp.json()
             except httpx.HTTPError as exc:
                 last_error = IonApiError(f"ION request to {url} failed: {exc}")
+                continue
+            if not isinstance(body, dict):
+                raise IonApiError(f"ION returned a non-object JSON body for {url}")
+            return body
 
         raise last_error or IonApiError(f"ION request to {url} failed")

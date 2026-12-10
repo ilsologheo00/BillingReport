@@ -55,8 +55,8 @@ def _recompute_provider_fields(db: Session, customer: Customer) -> None:
     apply_acronis_stats_to_customer(
         customer, db.query(AcronisOrgStat).filter(AcronisOrgStat.customer_id == customer.id).all()
     )
-    for stat in db.query(SentinelOneOrgStat).filter(SentinelOneOrgStat.customer_id == customer.id).all():
-        apply_sentinelone_stats_to_customer(customer, stat)
+    for site_stat in db.query(SentinelOneOrgStat).filter(SentinelOneOrgStat.customer_id == customer.id).all():
+        apply_sentinelone_stats_to_customer(customer, site_stat)
 
 
 def merge_customers(db: Session, keep_customer_id: int, merge_customer_id: int) -> Customer:
@@ -107,7 +107,7 @@ def merge_customers(db: Session, keep_customer_id: int, merge_customer_id: int) 
         sku for (sku,) in db.query(SellPrice.sku).filter(SellPrice.customer_id == keep_customer_id)
     }
     sell_price_moved_ids: list[int] = []
-    sell_price_deleted: list[dict] = []
+    sell_price_deleted: list[dict[str, str]] = []
     for price in db.query(SellPrice).filter(SellPrice.customer_id == merge_customer_id).all():
         if price.sku in keep_skus:
             sell_price_deleted.append({"sku": price.sku, "unit_price": str(price.unit_price)})

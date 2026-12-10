@@ -7,7 +7,7 @@
 >03-typed-models✓{Base(DeclarativeBase)+Mapped[]/mapped_column; app/timeutil.py utc_now naive UTC; schema DDL identical (schema-before/after.sql); mypy 357→189}
 >04-services-ruff-clean✓{utcnow→utc_now in 5 services; print→logging in 8 scripts (basicConfig in __main__); pytest warnings 160→11}
 >05-sync-generic-errors✓{except Exception→logger.exception+generic message in 4 sync services; 5 tests in test_sync.py; suite 21✓}
-?06-mypy-services-providers
+>06-mypy-services-providers✓{app/services mypy 0; live providers JSON body narrowed to dict at boundary; mock unit_cost Decimal; Acronis sums typed Decimal; suite 22✓}
 ?07-mypy-routers-app
 ?08-mypy-ruff-tests
 ?09-backend-pinned-deps

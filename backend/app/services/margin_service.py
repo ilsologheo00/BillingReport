@@ -50,13 +50,18 @@ def line_margin(line: LicenseLine, price: Optional[SellPrice]) -> LineMargin:
 
 def aggregate_totals(line_margins: list[LineMargin]) -> Totals:
     total_cost = sum((lm.total_cost for lm in line_margins), Decimal("0"))
-    priced = [lm for lm in line_margins if lm.total_price is not None]
+    # A line has a price and a margin together, or neither (no SellPrice yet).
+    priced = [
+        (lm.total_price, lm.total_margin)
+        for lm in line_margins
+        if lm.total_price is not None and lm.total_margin is not None
+    ]
 
     if not priced:
         return Totals(total_cost=total_cost, total_price=None, total_margin=None, margin_pct=None, line_count=len(line_margins))
 
-    total_price = sum((lm.total_price for lm in priced), Decimal("0"))
-    total_margin = sum((lm.total_margin for lm in priced), Decimal("0"))
+    total_price = sum((price for price, _ in priced), Decimal("0"))
+    total_margin = sum((margin for _, margin in priced), Decimal("0"))
     margin_pct = (total_margin / total_price * 100) if total_price != 0 else None
 
     return Totals(

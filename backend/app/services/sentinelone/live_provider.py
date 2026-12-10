@@ -36,6 +36,8 @@ Verified against a live tenant:
   here.
 """
 
+from typing import Any
+
 import httpx
 
 from app.config import Settings
@@ -48,7 +50,7 @@ class LiveSentinelOneProvider:
 
     def get_site_stats(self) -> list[SentinelOneSiteStatsDTO]:
         sites = self._get_all_pages("/web/api/v2.1/sites")
-        site_name_by_id = {str(s.get("id")): s.get("name", "") for s in sites}
+        site_name_by_id = {str(site.get("id")): str(site.get("name", "")) for site in sites}
 
         agents = self._get_all_pages("/web/api/v2.1/agents")
         protected_count_by_site: dict[str, int] = {}
@@ -70,12 +72,12 @@ class LiveSentinelOneProvider:
     def _base_host(self) -> str:
         return self._settings.sentinelone_base_url.strip().removeprefix("https://").removeprefix("http://").rstrip("/")
 
-    def _get_all_pages(self, path: str) -> list[dict]:
-        results: list[dict] = []
-        params: dict = {"limit": 100}
+    def _get_all_pages(self, path: str) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
+        params: dict[str, Any] = {"limit": 100}
         while True:
             data = self._get(path, params)
-            raw = data.get("data") if isinstance(data, dict) else None
+            raw = data.get("data")
             if isinstance(raw, list):
                 batch = raw
             elif isinstance(raw, dict):
@@ -92,7 +94,7 @@ class LiveSentinelOneProvider:
             params = {"limit": 100, "cursor": next_cursor}
         return results
 
-    def _get(self, path: str, params: dict | None = None) -> dict:
+    def _get(self, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         url = f"https://{self._base_host()}{path}"
         headers = {"Authorization": f"ApiToken {self._settings.sentinelone_api_token}"}
 
@@ -110,8 +112,12 @@ class LiveSentinelOneProvider:
                     last_error = SentinelOneApiError(f"SentinelOne returned {resp.status_code} for {url}")
                     continue
                 resp.raise_for_status()
-                return resp.json()
+                body = resp.json()
             except httpx.HTTPError as exc:
                 last_error = SentinelOneApiError(f"SentinelOne request to {url} failed: {exc}")
+                continue
+            if not isinstance(body, dict):
+                raise SentinelOneApiError(f"SentinelOne returned a non-object JSON body for {url}")
+            return body
 
         raise last_error or SentinelOneApiError(f"SentinelOne request to {url} failed")
