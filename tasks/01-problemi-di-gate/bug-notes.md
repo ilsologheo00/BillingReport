@@ -103,7 +103,7 @@ User decisions (DIAGNOSE, 2026-12-10):
 - [x] Cause found, hypothesis approved
 - [x] Fix plan reviewed (plan.md)
 - [x] Fixed (/dev:j-cvm-exec-plan)
-- [ ] Closed (/dev:j-close)
+- [x] Closed (/dev:j-close)
 
 ## Follow-ups (out of this fix)
 - Live providers read vendor JSON by key instead of typed models (code-principles.md 3.7) → own task.

@@ -1,19 +1,12 @@
 §MBEL:5.0
 
 [ACTIVE]
-@task::bugfix/01-problemi-di-gate{plan tasks/01-problemi-di-gate/plan.md, 12 blocks, CVM run-2612101500}
->01-untrack-local-settings✓{NinjaOne creds removed from .claude/settings.local.json; file untracked+gitignored}
->02-env-into-secrets✓{backend/.env→.00-secrets/backend.env encrypted; config.py env_file abs path; compose+README; token urls→HttpUrl, cache path→Path (S105)}
->03-typed-models✓{Base(DeclarativeBase)+Mapped[]/mapped_column; app/timeutil.py utc_now naive UTC; schema DDL identical (schema-before/after.sql); mypy 357→189}
->04-services-ruff-clean✓{utcnow→utc_now in 5 services; print→logging in 8 scripts (basicConfig in __main__); pytest warnings 160→11}
->05-sync-generic-errors✓{except Exception→logger.exception+generic message in 4 sync services; 5 tests in test_sync.py; suite 21✓}
->06-mypy-services-providers✓{app/services mypy 0; live providers JSON body narrowed to dict at boundary; mock unit_cost Decimal; Acronis sums typed Decimal; suite 22✓}
->07-mypy-routers-app✓{app/ mypy 0; routers typed (ORM return + response_model); AcronisOrgStatOut.from_row (one builder); security.py: from exc+dict[str,str]+str(name) only}
->08-mypy-ruff-tests✓{BACKEND GATE GREEN ruff+mypy; tests typed+tests/db_helpers.reloaded; schemas ConfigDict; main lifespan; pytest warnings 11→1 (starlette httpx→httpx2, add in 09)}
->09-backend-pinned-deps✓{requirements.lock (uv pip compile --universal, 30 pins); Dockerfile+pip-audit use lock; dev=-r lock+pytest+httpx2 (0 warnings); SQLAlchemy 2.0→2.1.10, FastAPI 0.166, schema DDL still identical}
->10-frontend-eslint-clean✓{FRONTEND GATE GREEN; void handlers; vite-env optional; client.ts unknown body; main.tsx root check; App.tsx lazy pages (bundle 512→478kB, 0 build warnings); auth: only void in AuthContext}
->11-react-router-advisory✓{no patched 6.x → user approved v7; react-router-dom 7.18.7; npm audit 0; no source change; plan block 11 rewritten+committed, CVM restarted run-2612101830}
->12-nginx-docker-hardening✓{nginx server_tokens off + nosniff/DENY/no-referrer/CSP (+frame-src login.microsoftonline.com for MSAL silent renewal); npm ci; .env in .dockerignore; umask 077 backup; nginx -t NOT run (Docker down) → syntax checked by reading}
+@none
 
 [BLOCKERS]
 !User::rotate NinjaOne client secret{public on origin since d7851b4}
+
+[BACKLOG]{←bugfix 01 follow-ups, tasks/01-problemi-di-gate/bug-notes.md}
+?LiveProviders→typed JSON models{code-principles 3.7}
+?Security{ENTRA_ALLOWED_EMAILS in prod; Entra settings validated at startup; TLS before nginx; audit who edits prices/PO/merge}
+?Verify in browser{react-router v7 + nginx CSP; nginx -t when Docker up}

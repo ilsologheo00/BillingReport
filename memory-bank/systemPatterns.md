@@ -2,16 +2,16 @@
 
 [COMPONENTS]
 backend/::FastAPI service{Python, app/}
-  app/main.py::Composition{CORS frontend_origin+routers+create_all on startup+/api/health}
-  app/config.py::Settings{pydantic-settings ← .env; per-vendor mode mock|live}
-  app/database.py::Engine+SessionLocal+Base{declarative}+get_db{Depends}
-  app/models.py::SQLAlchemy models{Column style ¬Mapped}
+  app/main.py::Composition{CORS frontend_origin+routers+create_all in lifespan+/api/health}
+  app/config.py::Settings{pydantic-settings ← .00-secrets/backend.env{abs path}; per-vendor mode mock|live}
+  app/database.py::Engine+SessionLocal+Base(DeclarativeBase)+get_db{Depends, Iterator[Session]}
+  app/models.py::SQLAlchemy models{Mapped[]+mapped_column; Base(DeclarativeBase); timestamps utc_now() naive UTC ← app/timeutil.py}
   app/schemas.py::Pydantic DTOs{*Out,*Response}
   app/routers/*::HTTP layer{APIRouter prefix /api/<area>; Depends(get_db)+Depends(get_current_user)}
   app/services/*::Domain{sync, margin, customer merge, name matching}
   app/services/<vendor>/::Provider package{base.py Protocol+DTOs+<Vendor>ApiError; live_provider.py httpx; mock_provider.py deterministic; factory.py get_<vendor>_provider{settings.<vendor>_mode}}
   app/scripts/migrate_*.py::One-off schema migrations{sqlite3 ALTER TABLE ADD, idempotent, run by hand in container}
-  app/security.py::get_current_user{Entra ID JWT RS256 via JWKS; v1+v2 issuers; allowlist}!Untouchable
+  app/security.py::get_current_user{Entra ID JWT RS256 via JWKS; v1+v2 issuers; allowlist}!BehaviorUntouchable
 frontend/::React SPA{Vite, TypeScript}
   src/App.tsx::Routes{/login, /, /customers/:id, /ninjaone-mapping, /acronis-mapping, /sentinelone-mapping; RequireAuth}
   src/api/*::Hand-written fetch clients{apiFetch ← client.ts; types.ts}(¬generated)

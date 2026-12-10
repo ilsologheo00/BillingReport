@@ -21,11 +21,10 @@ NoUnbilledLicense{every license paid to vendor → rebilled to right customer}
 ReliableMargins{cost+price+margin per customer correct+current}
 
 [CONSTRAINTS]
-!MicrosoftAuth::Untouchable{¬change ¬refactor; only test}
-  ←User 2026-12-10
+!MicrosoftAuth::BehaviorUntouchable{flow+token validation+allowlist ¬change; code cleanup allowed, ¬excluded from lint; test_auth.py proves}
+  ←User 2026-12-10{clarified same day: functionality, ¬code quality}
   scope::backend/app/security.py+frontend/src/auth/*+MSAL config{VITE_ENTRA_*,ENTRA_*}
 
 [NEXT]
-?CleanLintGate{ruff+mypy backend, eslint frontend; auth files excluded¬edited}
 ?LiveApis{ION+Acronis+NinjaOne+SentinelOne mock→live with real credentials}
 ?ProductionDeploy{deploy script+domain, maybe CI/CD}
