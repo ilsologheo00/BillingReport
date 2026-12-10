@@ -10,6 +10,8 @@
 # deletes older ones.
 
 set -euo pipefail
+# Backups hold prices and margins: readable by their owner only.
+umask 077
 
 OUT_DIR="${1:-./backups}"
 mkdir -p "$OUT_DIR"
