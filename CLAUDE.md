@@ -2,6 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+# THE USER — READ FIRST
+
+**Talk to the user in Italian.** Every answer, question (AskUserQuestion included), summary and
+explanation is in Italian. Code, identifiers and commit messages stay as the project writes them.
+
+**The user is a programmer.** Nothing more than what this file and the project's rules say.
+
 # CODING & INTERACTION NOTES
 
 If you want to ask questions for more spec or other info always use AskUserQuestion tool.
@@ -37,6 +44,13 @@ Always check the project's README for localized information before working on it
 - `mcp` - Check MCP server status
 
 ## Code Navigation
+
+Configured here: **lsai** (`.mcp.json`) for this project's own code — Python backend and TypeScript
+frontend — with its symbol search, outline, usages and call-graph tools; **xmp4** (user-wide) for the
+real API of third-party libraries (FastAPI, SQLAlchemy, React, MSAL…). Every lookup follows
+`C:/Users/ggiorgi/.claude/plugins/cache/ai-agent/dev/2.32.13/commands/mind-sets/code-navigation.md`:
+preflight, readiness, scope, a negative verdict only with the quoted result. Text search only as its
+declared fallback.
 
 Code intelligence comes from MCP servers. They answer from the compiler/index; grep answers from
 text. Use them for every symbol, usage and "does X exist" lookup.
