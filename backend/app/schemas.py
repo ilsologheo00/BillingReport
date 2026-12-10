@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 if TYPE_CHECKING:
     from app.models import AcronisOrgStat
@@ -17,8 +17,7 @@ class SyncLogResponse(BaseModel):
     lines_synced: int
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class NinjaSyncLogResponse(BaseModel):
@@ -30,8 +29,7 @@ class NinjaSyncLogResponse(BaseModel):
     orgs_unmatched: int
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LicenseLineOut(BaseModel):
@@ -80,8 +78,7 @@ class CustomerMergeLogOut(BaseModel):
     merged_customer_name: str
     merged_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AcronisOrgStatOut(BaseModel):
@@ -97,8 +94,7 @@ class AcronisOrgStatOut(BaseModel):
     customer_id: Optional[int] = None
     customer_name: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
     @classmethod
     def from_row(cls, row: "AcronisOrgStat") -> "AcronisOrgStatOut":
@@ -169,8 +165,7 @@ class NinjaOrgStatOut(BaseModel):
     mobile_count: int
     synced_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class NinjaOrgMappingUpsert(BaseModel):
@@ -191,8 +186,7 @@ class AcronisSyncLogResponse(BaseModel):
     tenants_unmatched: int
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AcronisTenantMappingUpsert(BaseModel):
@@ -213,8 +207,7 @@ class SentinelOneSyncLogResponse(BaseModel):
     sites_unmatched: int
     error_message: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SentinelOneOrgStatOut(BaseModel):
@@ -223,8 +216,7 @@ class SentinelOneOrgStatOut(BaseModel):
     protected_count: int
     synced_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SentinelOneSiteMappingUpsert(BaseModel):

@@ -1,12 +1,14 @@
 from decimal import Decimal
 
+from fastapi.testclient import TestClient
+
 from app.database import get_db
 from app.main import app
 from app.services.ion.factory import get_ion_provider
 from app.services.ion.mock_provider import MockIonProvider
 
 
-def _sync(client, auth_headers):
+def _sync(client: TestClient, auth_headers: dict[str, str]) -> None:
     app.dependency_overrides[get_ion_provider] = lambda: MockIonProvider()
     try:
         client.post("/api/sync", headers=auth_headers)
@@ -14,7 +16,7 @@ def _sync(client, auth_headers):
         del app.dependency_overrides[get_ion_provider]
 
 
-def test_report_summary_reflects_prices(client, auth_headers):
+def test_report_summary_reflects_prices(client: TestClient, auth_headers: dict[str, str]) -> None:
     _sync(client, auth_headers)
 
     summary_before = client.get("/api/report/summary", headers=auth_headers).json()
@@ -34,6 +36,6 @@ def test_report_summary_reflects_prices(client, auth_headers):
     assert Decimal(summary_after["total_price"]) == Decimal("25.00") * 120
 
 
-def test_customer_detail_not_found(client, auth_headers):
+def test_customer_detail_not_found(client: TestClient, auth_headers: dict[str, str]) -> None:
     resp = client.get("/api/customers/9999", headers=auth_headers)
     assert resp.status_code == 404

@@ -23,7 +23,7 @@ from app.services.sentinelone_sync_service import sentinelone_sync_all
 from app.services.sync_service import sync_all
 
 
-def test_sync_with_mock_provider(client, auth_headers, db_session):
+def test_sync_with_mock_provider(client: TestClient, auth_headers: dict[str, str], db_session: Session) -> None:
     app.dependency_overrides[get_ion_provider] = lambda: MockIonProvider()
     try:
         resp = client.post("/api/sync", headers=auth_headers)
@@ -41,7 +41,7 @@ def test_sync_with_mock_provider(client, auth_headers, db_session):
     assert "Acme Corp" in names
 
 
-def test_resync_preserves_sell_price(client, auth_headers):
+def test_resync_preserves_sell_price(client: TestClient, auth_headers: dict[str, str]) -> None:
     app.dependency_overrides[get_ion_provider] = lambda: MockIonProvider()
     try:
         client.post("/api/sync", headers=auth_headers)

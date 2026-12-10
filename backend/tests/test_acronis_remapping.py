@@ -1,4 +1,7 @@
 from decimal import Decimal
+from typing import Any
+
+from sqlalchemy.orm import Session
 
 from app.models import AcronisOrgStat, Customer
 from app.services.acronis_sync_service import (
@@ -6,9 +9,10 @@ from app.services.acronis_sync_service import (
     create_standalone_customer_for_tenant,
     set_tenant_mapping,
 )
+from tests.db_helpers import reloaded
 
 
-def _make_customer(db_session, **kwargs) -> Customer:
+def _make_customer(db_session: Session, **kwargs: Any) -> Customer:
     customer = Customer(**kwargs)
     db_session.add(customer)
     db_session.commit()
@@ -16,7 +20,7 @@ def _make_customer(db_session, **kwargs) -> Customer:
     return customer
 
 
-def test_split_tenant_into_standalone_customer_after_wrong_merge(db_session):
+def test_split_tenant_into_standalone_customer_after_wrong_merge(db_session: Session) -> None:
     """Reproduces merging KWORKS into ITECH (both Acronis tenants end up
     pointing at ITECH's customer_id), then splitting KWORKS back out via
     create_standalone_customer_for_tenant - the fix for a tenant that's
@@ -56,6 +60,7 @@ def test_split_tenant_into_standalone_customer_after_wrong_merge(db_session):
     assert restored.customer_id is not None
 
     kworks = db_session.query(Customer).filter(Customer.id == restored.customer_id).first()
+    assert kworks is not None
     assert kworks.name == "KWORKS"
     assert kworks.backup_server_count == 3
     assert kworks.backup_vm_count == 1
@@ -66,7 +71,7 @@ def test_split_tenant_into_standalone_customer_after_wrong_merge(db_session):
     assert itech.acronis_tenant_name == "ITECH"
 
 
-def test_set_tenant_mapping_recomputes_previous_customer(db_session):
+def test_set_tenant_mapping_recomputes_previous_customer(db_session: Session) -> None:
     a = _make_customer(db_session, name="A")
     b = _make_customer(db_session, name="B")
     tenant = AcronisOrgStat(
@@ -89,14 +94,14 @@ def test_set_tenant_mapping_recomputes_previous_customer(db_session):
 
     set_tenant_mapping(db_session, "tenant-1", b.id)
 
-    db_session.refresh(a)
-    db_session.refresh(b)
+    a = reloaded(db_session, a)
+    b = reloaded(db_session, b)
     assert a.backup_server_count is None
     assert a.acronis_tenant_name is None
     assert b.backup_server_count == 2
 
 
-def test_mapping_two_tenants_to_one_customer_sums_their_stats(db_session):
+def test_mapping_two_tenants_to_one_customer_sums_their_stats(db_session: Session) -> None:
     """A parent account (e.g. "itechsolution") with separately-protected
     sub-tenants (ITECH, KWORKS) should show combined totals on the customer,
     not just whichever sub-tenant was mapped or synced last."""

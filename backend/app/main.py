@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,7 +8,14 @@ from app.config import settings
 from app.database import Base, engine
 from app.routers import acronis_sync, customers, ninjaone_sync, prices, purchase_orders, report, sentinelone_sync, sync
 
-app = FastAPI(title="BillingReport API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="BillingReport API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,9 +35,6 @@ app.include_router(purchase_orders.router)
 app.include_router(report.router)
 
 
-@app.on_event("startup")
-def on_startup() -> None:
-    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/api/health")

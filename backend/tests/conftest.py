@@ -1,8 +1,10 @@
+from collections.abc import Iterator
+
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
@@ -10,7 +12,7 @@ from app.security import get_current_user
 
 
 @pytest.fixture()
-def db_session():
+def db_session() -> Iterator[Session]:
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     Base.metadata.create_all(bind=engine)
@@ -23,8 +25,8 @@ def db_session():
 
 
 @pytest.fixture()
-def client(db_session):
-    def override_get_db():
+def client(db_session: Session) -> Iterator[TestClient]:
+    def override_get_db() -> Iterator[Session]:
         try:
             yield db_session
         finally:
@@ -37,7 +39,7 @@ def client(db_session):
 
 
 @pytest.fixture()
-def auth_headers(client):
+def auth_headers(client: TestClient) -> Iterator[dict[str, str]]:
     app.dependency_overrides[get_current_user] = lambda: {"email": "test@example.com", "name": "Test User"}
     yield {"Authorization": "Bearer test-token"}
     app.dependency_overrides.pop(get_current_user, None)
