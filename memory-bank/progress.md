@@ -12,7 +12,7 @@
 >08-mypy-ruff-tests✓{BACKEND GATE GREEN ruff+mypy; tests typed+tests/db_helpers.reloaded; schemas ConfigDict; main lifespan; pytest warnings 11→1 (starlette httpx→httpx2, add in 09)}
 >09-backend-pinned-deps✓{requirements.lock (uv pip compile --universal, 30 pins); Dockerfile+pip-audit use lock; dev=-r lock+pytest+httpx2 (0 warnings); SQLAlchemy 2.0→2.1.10, FastAPI 0.166, schema DDL still identical}
 >10-frontend-eslint-clean✓{FRONTEND GATE GREEN; void handlers; vite-env optional; client.ts unknown body; main.tsx root check; App.tsx lazy pages (bundle 512→478kB, 0 build warnings); auth: only void in AuthContext}
-?11-react-router-advisory
+>11-react-router-advisory✓{no patched 6.x → user approved v7; react-router-dom 7.18.7; npm audit 0; no source change; plan block 11 rewritten+committed, CVM restarted run-2612101830}
 ?12-nginx-docker-hardening
 
 [BLOCKERS]
