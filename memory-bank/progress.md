@@ -5,7 +5,7 @@
 ✓01-app-version{APP_VERSION 1.0.0 app/version.py+FastAPI version+/api/health version+startup log+package.json 1.0.0+CHANGELOG+README Release; tests/test_health.py 5}
 ✓02-ion-billing-term{IonLicenseLineDTO.billing_term ← subscriptionBillingTerm; mock P1M|P12M|P36M; tests/test_ion_providers.py 3}
 ✓03-store-billing-term{LicenseLine.billing_term+consolidation first+sync copy; app/scripts/migrate_billing_term_column.py (run at deploy); tests test_sync 3+test_migrations 1}
-?04-api-billing-term
+✓04-api-billing-term{LicenseLineOut.billing_term on GET /api/customers/{id}; test_customers_report 1}
 ?05-billing-labels
 ?06-ui-term-version-width
 

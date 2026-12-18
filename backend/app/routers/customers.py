@@ -126,6 +126,7 @@ def _customer_detail(db: Session, customer_id: int) -> CustomerDetailOut:
             term_start=lm.line.term_start,
             term_end=lm.line.term_end,
             billing_period=lm.line.billing_period,
+            billing_term=lm.line.billing_term,
             last_synced_at=_required_timestamp(lm.line.last_synced_at, "license_lines.last_synced_at", lm.line.id),
             po_name=(po.po_name if (po := purchase_orders.get(lm.line.id)) else None),
         )

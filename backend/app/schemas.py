@@ -48,6 +48,7 @@ class LicenseLineOut(BaseModel):
     term_start: Optional[date] = None
     term_end: Optional[date] = None
     billing_period: Optional[str] = None
+    billing_term: Optional[str] = None
     last_synced_at: datetime
     po_name: Optional[str] = None
 

@@ -39,3 +39,14 @@ def test_report_summary_reflects_prices(client: TestClient, auth_headers: dict[s
 def test_customer_detail_not_found(client: TestClient, auth_headers: dict[str, str]) -> None:
     resp = client.get("/api/customers/9999", headers=auth_headers)
     assert resp.status_code == 404
+
+
+def test_customer_detail_lines_carry_billing_term(client: TestClient, auth_headers: dict[str, str]) -> None:
+    _sync(client, auth_headers)
+    customers = client.get("/api/customers", headers=auth_headers).json()
+    acme = next(c for c in customers if c["name"] == "Acme Corp")
+
+    detail = client.get(f"/api/customers/{acme['id']}", headers=auth_headers).json()
+
+    line = next(line for line in detail["license_lines"] if line["sku"] == "MS365-E3")
+    assert line["billing_term"] == "P12M"
