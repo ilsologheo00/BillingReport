@@ -83,3 +83,19 @@ cd backend
 .\.venv\Scripts\Activate.ps1
 pytest
 ```
+
+## Release
+
+Every push of `main` is a release, versioned with [SemVer](https://semver.org/): MINOR for a
+feature, PATCH for a fix (MAJOR for a change that breaks the users or the API).
+
+1. Bump the version in both places, to the same value: `backend/app/version.py` (`APP_VERSION`)
+   and `frontend/package.json` (`version`, then `npm install` in `frontend/` to refresh the lock).
+   `backend/tests/test_health.py` fails when the two differ.
+2. Add the entry to `CHANGELOG.md`, with any migration script the deploy must run.
+3. Commit, then tag: `git tag -a vX.Y.Z -m "vX.Y.Z"`.
+4. Push to the company remote, which the server pulls from: `git push company main --follow-tags`.
+5. After the deploy, run inside the backend container each new `app/scripts/migrate_*.py` the
+   changelog lists: `python -m app.scripts.<name>`.
+
+The running version is reported by `GET /api/health` (`"version"`) and shown in the sidebar footer.

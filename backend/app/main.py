@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -7,15 +8,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine
 from app.routers import acronis_sync, customers, ninjaone_sync, prices, purchase_orders, report, sentinelone_sync, sync
+from app.version import APP_VERSION
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    logger.info("BillingReport API starting", extra={"version": APP_VERSION})
     Base.metadata.create_all(bind=engine)
     yield
 
 
-app = FastAPI(title="BillingReport API", lifespan=lifespan)
+app = FastAPI(title="BillingReport API", version=APP_VERSION, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -37,4 +42,4 @@ app.include_router(report.router)
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "ion_mode": settings.ion_mode}
+    return {"status": "ok", "ion_mode": settings.ion_mode, "version": app.version}

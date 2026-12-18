@@ -1,12 +1,19 @@
 §MBEL:5.0
 
 [ACTIVE]
-@none
+@feature::02-subscription-term{plan tasks/02-subscription-term/plan.md, 6 blocks, cvm run-2612181200}
+✓01-app-version{APP_VERSION 1.0.0 app/version.py+FastAPI version+/api/health version+startup log+package.json 1.0.0+CHANGELOG+README Release; tests/test_health.py 5}
+?02-ion-billing-term
+?03-store-billing-term
+?04-api-billing-term
+?05-billing-labels
+?06-ui-term-version-width
 
 [BLOCKERS]
-!User::rotate NinjaOne client secret{public on origin since d7851b4}
+@none
 
 [BACKLOG]{←bugfix 01 follow-ups, tasks/01-problemi-di-gate/bug-notes.md}
 ?LiveProviders→typed JSON models{code-principles 3.7}
 ?Security{ENTRA_ALLOWED_EMAILS in prod; Entra settings validated at startup; TLS before nginx; audit who edits prices/PO/merge}
 ?Verify in browser{react-router v7 + nginx CSP; nginx -t when Docker up}
+?VerifyIonField{subscriptionBillingTerm from ION docs v3, ¬verified on our account; check after first prod sync}
