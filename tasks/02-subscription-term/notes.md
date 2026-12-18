@@ -160,4 +160,4 @@ CODE-NAV PREFLIGHT
 - [x] Organization approved
 - [x] Plan reviewed
 - [x] Development done (/dev:j-cvm-exec-plan)
-- [ ] Closed (/dev:j-close)
+- [x] Closed (/dev:j-close)

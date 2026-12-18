@@ -41,3 +41,24 @@ Tests::(cd backend && uv run pytest -x tests){16 tests ✓}; frontend¬tests{Vit
   app/config.py::Settings{pydantic-settings ← .env; per-vendor mode mock|live}
   app/database.py::Engine+SessionLocal+Base{declarative}+get_db{Depends}
   app/security.py::get_current_user{Entra ID JWT RS256 via JWKS; v1+v2 issuers; allowlist}!Untouchable
+
+## 2026-12-18 — 02-subscription-term
+@feature::02-subscription-term
+@branch::feature/02-subscription-term
+@task::tasks/02-subscription-term/notes.md
+@plan::tasks/02-subscription-term/plan.md
+@block::06-ui-term-version-width ✓{all 6 blocks done; next FINAL REVIEW then /dev:j-close}
+©Giacomo>requested::ui-ticket customers/50{#1 subscription term column after Fatturazione; #2 wider customer page ¬horizontal scroll}
+©User>decided::term::commitmentDuration{¬start/end period}
+©User>decided::Versioning{SemVer annotated tag vX.Y.Z on main push+version in package.json+backend /api/health+CHANGELOG.md; ¬GitHub Release; first::1.0.0}
+@feature::02-subscription-term{plan tasks/02-subscription-term/plan.md, 6 blocks, cvm run-2612181200}
+✓01-app-version{APP_VERSION 1.0.0 app/version.py+FastAPI version+/api/health version+startup log+package.json 1.0.0+CHANGELOG+README Release; tests/test_health.py 5}
+✓02-ion-billing-term{IonLicenseLineDTO.billing_term ← subscriptionBillingTerm; mock P1M|P12M|P36M; tests/test_ion_providers.py 3}
+✓03-store-billing-term{LicenseLine.billing_term+consolidation first+sync copy; app/scripts/migrate_billing_term_column.py (run at deploy); tests test_sync 3+test_migrations 1}
+✓04-api-billing-term{LicenseLineOut.billing_term on GET /api/customers/{id}; test_customers_report 1}
+✓05-billing-labels{src/billing/billingLabels.ts formatBillingTerm+formatBillingCycle; i18n keys billing.*+billingTerm+nav.version; Vitest 3 added (npm test), j-settings @test-fast+@gate-final include it; 20 tests}
+✓06-ui-term-version-width{TS LicenseLine.billing_term+Health; api/health.ts; components/AppVersion.tsx in sidebar footer; CustomerDetailPage term column+Fatturazione via billingLabels+page-wide; CSS --page-wide-max 1400px; types.test.ts 3}
+>closed::feature/02-subscription-term{merged main, tag v1.0.0, pushed origin+company}✓
+[FOCUS]
+@gate::@gate-final ✓{ruff+mypy+tsc+eslint+shellcheck+ast-grep+pytest 22+pip-audit+build}
+@none
