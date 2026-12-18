@@ -47,6 +47,7 @@ def _consolidate_lines(lines: list[IonLicenseLineDTO], no_consolidate_ion_ids: s
                 term_start=min(term_starts) if term_starts else None,
                 term_end=max(term_ends) if term_ends else None,
                 billing_period=first.billing_period,
+                billing_term=first.billing_term,
             )
         )
     return consolidated
@@ -104,6 +105,7 @@ def sync_all(db: Session, provider: IonProvider) -> SyncLog:
             line.term_start = line_dto.term_start
             line.term_end = line_dto.term_end
             line.billing_period = line_dto.billing_period
+            line.billing_term = line_dto.billing_term
             line.last_synced_at = utc_now()
             seen_ion_line_ids.add(line_dto.ion_line_id)
 

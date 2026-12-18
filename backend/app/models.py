@@ -74,6 +74,7 @@ class LicenseLine(Base):
     term_start: Mapped[date | None] = mapped_column(Date, nullable=True)
     term_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     billing_period: Mapped[str | None] = mapped_column(String, nullable=True)
+    billing_term: Mapped[str | None] = mapped_column(String, nullable=True)
     last_synced_at: Mapped[datetime | None] = mapped_column(DateTime, default=utc_now, nullable=True)
     created_at: Mapped[datetime | None] = mapped_column(DateTime, default=utc_now, nullable=True)
 
