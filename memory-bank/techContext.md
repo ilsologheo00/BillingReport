@@ -20,7 +20,7 @@ UiTicket::ui-ticket-panel devDependency, loaded in main.tsx only if import.meta.
 [COMMANDS]
 Run backend::cd backend; uv run uvicorn app.main:app --reload --port 8000
 Run frontend::cd frontend; npm run dev{:5173}
-Tests::(cd backend && uv run pytest -x tests){22 tests ✓, 0 warnings}; frontend¬tests{Vitest to add}
+Tests::(cd backend && uv run pytest -x tests)+(cd frontend && npm test){Vitest 3, node env, src/**/*.test.ts}
 Lint::@lint-backend+@lint-frontend+@lint-scripts+@lint-astgrep{j-settings.md}
 GateFinal::j-settings.md @gate-final
 Backup::scripts/backup_db.sh

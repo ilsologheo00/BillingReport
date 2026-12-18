@@ -39,13 +39,11 @@
 @test-block-backend: (cd backend && uv run pytest -x {file})
 @test-block-frontend: (cd frontend && npm run check && npm test)
 # Global: run as they are
-# The frontend has no test runner yet: its first block that writes a test adds Vitest and its
-# "test": "vitest run --bail=1" script, and joins @test-fast and @test-slow.
-@test-fast: (cd backend && uv run pytest -x tests)
-@test-slow: (cd backend && uv run pytest -x tests)
+@test-fast: (cd backend && uv run pytest -x tests) && (cd frontend && npm test)
+@test-slow: (cd backend && uv run pytest -x tests) && (cd frontend && npm test)
 @test-e2e: none
 @bench: none
-@gate-final: (cd backend && uv run ruff check . && uv run mypy .) && (cd frontend && npm run check) && git ls-files -z '*.sh' | LC_ALL=C.UTF-8 xargs -0 -r shellcheck --severity=warning && ast-grep scan --globs '!externals/**' --globs '!**/*_pb2.py' --globs '!**/*_pb2_grpc.py' && (cd backend && uv run pytest -x tests) && (cd backend && uvx pip-audit -r requirements.lock) && (cd frontend && npm run build)
+@gate-final: (cd backend && uv run ruff check . && uv run mypy .) && (cd frontend && npm run check) && git ls-files -z '*.sh' | LC_ALL=C.UTF-8 xargs -0 -r shellcheck --severity=warning && ast-grep scan --globs '!externals/**' --globs '!**/*_pb2.py' --globs '!**/*_pb2_grpc.py' && (cd backend && uv run pytest -x tests) && (cd frontend && npm test) && (cd backend && uvx pip-audit -r requirements.lock) && (cd frontend && npm run build)
 
 ## Run
 @start-backend: cd backend; uv run uvicorn app.main:app --reload --port 8000

@@ -16,6 +16,7 @@ export const translations = {
     "nav.signOut": "Sign out",
     "nav.language": "Italiano",
     "nav.sync": "Sync",
+    "nav.version": "v{version}",
 
     "common.back": "← Back",
     "common.loading": "Loading…",
@@ -77,6 +78,7 @@ export const translations = {
     "customerDetail.table.unitCost": "Unit cost",
     "customerDetail.table.unitPrice": "Unit price",
     "customerDetail.table.billing": "Billing",
+    "customerDetail.table.billingTerm": "Subscription term",
     "customerDetail.table.po": "PO",
     "customerDetail.consolidateToggle": "Merge purchase batches of the same product",
     "customerDetail.consolidateHint": "When on (default), separate purchases of the same product are combined into one line. Turn off to keep each purchase batch separate - e.g. to set a different PO on each. Takes effect on the next ION sync.",
@@ -123,6 +125,11 @@ export const translations = {
     "status.running": "running",
     "status.success": "success",
     "status.failed": "failed",
+
+    "billing.monthly": "Monthly",
+    "billing.annual": "Annual",
+    "billing.years": "{n} years",
+    "billing.months": "{n} months",
   },
   it: {
     "login.subtitle": "Dashboard di licenze e margini",
@@ -139,6 +146,7 @@ export const translations = {
     "nav.signOut": "Esci",
     "nav.language": "English",
     "nav.sync": "Sincronizzazione",
+    "nav.version": "v{version}",
 
     "common.back": "← Indietro",
     "common.loading": "Caricamento…",
@@ -200,6 +208,7 @@ export const translations = {
     "customerDetail.table.unitCost": "Costo unitario",
     "customerDetail.table.unitPrice": "Prezzo unitario",
     "customerDetail.table.billing": "Fatturazione",
+    "customerDetail.table.billingTerm": "Termine Sottoscrizione",
     "customerDetail.table.po": "PO",
     "customerDetail.consolidateToggle": "Unisci lotti di acquisto dello stesso prodotto",
     "customerDetail.consolidateHint": "Se attivo (default), acquisti separati dello stesso prodotto vengono uniti in una sola riga. Disattivalo per tenere ogni lotto di acquisto separato - es. per impostare una PO diversa su ciascuno. Ha effetto dalla prossima sync ION.",
@@ -246,6 +255,11 @@ export const translations = {
     "status.running": "in corso",
     "status.success": "riuscita",
     "status.failed": "fallita",
+
+    "billing.monthly": "Mensile",
+    "billing.annual": "Annuale",
+    "billing.years": "{n} anni",
+    "billing.months": "{n} mesi",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

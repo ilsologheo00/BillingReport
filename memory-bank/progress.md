@@ -6,7 +6,7 @@
 ✓02-ion-billing-term{IonLicenseLineDTO.billing_term ← subscriptionBillingTerm; mock P1M|P12M|P36M; tests/test_ion_providers.py 3}
 ✓03-store-billing-term{LicenseLine.billing_term+consolidation first+sync copy; app/scripts/migrate_billing_term_column.py (run at deploy); tests test_sync 3+test_migrations 1}
 ✓04-api-billing-term{LicenseLineOut.billing_term on GET /api/customers/{id}; test_customers_report 1}
-?05-billing-labels
+✓05-billing-labels{src/billing/billingLabels.ts formatBillingTerm+formatBillingCycle; i18n keys billing.*+billingTerm+nav.version; Vitest 3 added (npm test), j-settings @test-fast+@gate-final include it; 20 tests}
 ?06-ui-term-version-width
 
 [BLOCKERS]
