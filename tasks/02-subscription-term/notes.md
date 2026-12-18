@@ -159,5 +159,5 @@ CODE-NAV PREFLIGHT
 - [x] Inventory done
 - [x] Organization approved
 - [x] Plan reviewed
-- [ ] Development done (/dev:j-cvm-exec-plan)
+- [x] Development done (/dev:j-cvm-exec-plan)
 - [ ] Closed (/dev:j-close)
