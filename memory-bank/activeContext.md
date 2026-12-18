@@ -1,10 +1,18 @@
 §MBEL:5.0
 
 [STATE]
-@state::IDLE
+@state::PLAN
+@feature::02-subscription-term
+@branch::feature/02-subscription-term
+@task::tasks/02-subscription-term/notes.md
+@plan::tasks/02-subscription-term/plan.md
+
+[FOCUS]
+©Giacomo>requested::ui-ticket customers/50{#1 subscription term column after Fatturazione; #2 wider customer page ¬horizontal scroll}
+©User>decided::term::commitmentDuration{¬start/end period}
+©User>decided::Versioning{SemVer annotated tag vX.Y.Z on main push+version in package.json+backend /api/health+CHANGELOG.md; ¬GitHub Release; first::1.0.0}
 
 [RECENT]
->wired::ai-agent{j-setup+j-new-project 2026-12-10}✓
 >closed::bugfix/01-problemi-di-gate{2026-12-10, merged main e73597a}✓
 @gate::@gate-final ✓{ruff+mypy+tsc+eslint+shellcheck+ast-grep+pytest 22+pip-audit+build}
 @config::.00-secrets/backend.env{git-crypt; backend/.env gone}
