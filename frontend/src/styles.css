@@ -170,10 +170,16 @@ a {
   border-top: 1px solid var(--border);
 }
 
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
 .sidebar-version {
-  padding: 6px 12px 0;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
+  letter-spacing: 0.02em;
 }
 
 .sidebar-section {

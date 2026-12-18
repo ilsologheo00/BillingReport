@@ -17,7 +17,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <div className="sidebar-brand">
           <span className="sidebar-brand-mark">BR</span>
-          <span className="sidebar-brand-name">BillingReport</span>
+          <span className="sidebar-brand-text">
+            <span className="sidebar-brand-name">BillingReport</span>
+            <AppVersion />
+          </span>
         </div>
 
         <nav className="sidebar-nav">
@@ -54,7 +57,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SignOutIcon />
             {t("nav.signOut")}
           </button>
-          <AppVersion />
         </div>
       </aside>
 

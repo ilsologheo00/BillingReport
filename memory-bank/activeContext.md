@@ -1,7 +1,7 @@
 §MBEL:5.0
 
 [STATE]
-@state::DEVELOP
+@state::CLOSE
 @feature::02-subscription-term
 @branch::feature/02-subscription-term
 @task::tasks/02-subscription-term/notes.md
