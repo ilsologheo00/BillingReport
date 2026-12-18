@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "../theme/ThemeContext";
 import { useLanguage } from "../i18n/LanguageContext";
+import { AppVersion } from "./AppVersion";
 import { SyncSidebarSection } from "./SyncSidebarSection";
 import { CloudIcon, DashboardIcon, GlobeIcon, MapIcon, MoonIcon, ShieldIcon, SignOutIcon, SunIcon } from "./icons";
 
@@ -53,6 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SignOutIcon />
             {t("nav.signOut")}
           </button>
+          <AppVersion />
         </div>
       </aside>
 

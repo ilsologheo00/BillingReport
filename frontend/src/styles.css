@@ -4,6 +4,7 @@
    flip) built from the same brand hues, re-tuned for contrast on a dark surface. */
 :root {
   color-scheme: light;
+  --page-wide-max: 1400px; /* the wide pages: dashboard and customer detail */
   --navy: #1f3f7a;
   --blue: #4981bd;
   --sky: #87ceeb;
@@ -169,6 +170,12 @@ a {
   border-top: 1px solid var(--border);
 }
 
+.sidebar-version {
+  padding: 6px 12px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .sidebar-section {
   display: flex;
   flex-direction: column;
@@ -295,6 +302,10 @@ a {
   max-width: 1120px;
   margin: 0 auto;
   padding: 28px 32px 60px;
+}
+
+.page.page-wide {
+  max-width: var(--page-wide-max);
 }
 
 .page-header {
@@ -924,7 +935,7 @@ button:disabled {
 }
 
 .dash-band-inner {
-  max-width: 1400px;
+  max-width: var(--page-wide-max);
   margin: 0 auto;
   padding: 22px 32px 26px;
 }
@@ -1055,7 +1066,7 @@ button:disabled {
 }
 
 .dash-body-inner {
-  max-width: 1400px;
+  max-width: var(--page-wide-max);
   margin: 0 auto;
   padding: 28px 32px 60px;
 }

@@ -55,6 +55,7 @@ export interface LicenseLine {
   term_start: string | null;
   term_end: string | null;
   billing_period: string | null;
+  billing_term: string | null;
   last_synced_at: string;
   po_name: string | null;
 }
@@ -146,4 +147,10 @@ export interface SentinelOneOrgStat {
   site_name: string;
   protected_count: number;
   synced_at: string;
+}
+
+export interface Health {
+  status: string;
+  ion_mode: string;
+  version: string;
 }

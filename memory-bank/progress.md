@@ -7,7 +7,7 @@
 ✓03-store-billing-term{LicenseLine.billing_term+consolidation first+sync copy; app/scripts/migrate_billing_term_column.py (run at deploy); tests test_sync 3+test_migrations 1}
 ✓04-api-billing-term{LicenseLineOut.billing_term on GET /api/customers/{id}; test_customers_report 1}
 ✓05-billing-labels{src/billing/billingLabels.ts formatBillingTerm+formatBillingCycle; i18n keys billing.*+billingTerm+nav.version; Vitest 3 added (npm test), j-settings @test-fast+@gate-final include it; 20 tests}
-?06-ui-term-version-width
+✓06-ui-term-version-width{TS LicenseLine.billing_term+Health; api/health.ts; components/AppVersion.tsx in sidebar footer; CustomerDetailPage term column+Fatturazione via billingLabels+page-wide; CSS --page-wide-max 1400px; types.test.ts 3}
 
 [BLOCKERS]
 @none

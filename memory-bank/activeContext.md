@@ -6,7 +6,7 @@
 @branch::feature/02-subscription-term
 @task::tasks/02-subscription-term/notes.md
 @plan::tasks/02-subscription-term/plan.md
-@block::05-billing-labels ✓{next 06-ui-term-version-width}
+@block::06-ui-term-version-width ✓{all 6 blocks done; next FINAL REVIEW then /dev:j-close}
 
 [FOCUS]
 ©Giacomo>requested::ui-ticket customers/50{#1 subscription term column after Fatturazione; #2 wider customer page ¬horizontal scroll}

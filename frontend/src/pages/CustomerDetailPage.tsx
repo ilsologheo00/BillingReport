@@ -11,6 +11,7 @@ import { MailboxCoverageCell } from "../components/MailboxCoverageCell";
 import { MarginBadge } from "../components/MarginBadge";
 import { SkeletonStatBar, SkeletonTable } from "../components/Skeleton";
 import { useLanguage } from "../i18n/LanguageContext";
+import { formatBillingCycle, formatBillingTerm } from "../billing/billingLabels";
 import type { CustomerDetail, CustomerSummary, LicenseLine } from "../api/types";
 
 function MergeControl({ customer, onMerged }: { customer: CustomerDetail; onMerged: () => void }) {
@@ -258,7 +259,7 @@ export function CustomerDetailPage() {
 
   return (
     <AppShell>
-      <div className="page">
+      <div className="page page-wide">
         <header className="page-header">
           <div>
             <Link to="/" className="link-button">
@@ -437,6 +438,7 @@ export function CustomerDetailPage() {
                   <th>{t("customerDetail.table.unitPrice")}</th>
                   <th>{t("common.margin")}</th>
                   <th>{t("customerDetail.table.billing")}</th>
+                  <th>{t("customerDetail.table.billingTerm")}</th>
                   <th>{t("customerDetail.table.po")}</th>
                 </tr>
               </thead>
@@ -454,7 +456,8 @@ export function CustomerDetailPage() {
                     <td data-label={t("common.margin")}>
                       <MarginBadge margin={line.total_margin} marginPct={line.margin_pct} />
                     </td>
-                    <td data-label={t("customerDetail.table.billing")}>{line.billing_period ?? "—"}</td>
+                    <td data-label={t("customerDetail.table.billing")}>{formatBillingCycle(line.billing_period, t)}</td>
+                    <td data-label={t("customerDetail.table.billingTerm")}>{formatBillingTerm(line.billing_term, t)}</td>
                     <td data-label={t("customerDetail.table.po")}>
                       <PoCell line={line} onUpdated={() => { void refresh(); }} />
                     </td>
@@ -462,7 +465,7 @@ export function CustomerDetailPage() {
                 ))}
                 {customer.license_lines.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="empty-row">
+                    <td colSpan={10} className="empty-row">
                       {t("customerDetail.noLines")}
                     </td>
                   </tr>
