@@ -6,6 +6,7 @@
 @branch::feature/02-subscription-term
 @task::tasks/02-subscription-term/notes.md
 @plan::tasks/02-subscription-term/plan.md
+@block::02-ion-billing-term ✓{next 03-store-billing-term}
 
 [FOCUS]
 ©Giacomo>requested::ui-ticket customers/50{#1 subscription term column after Fatturazione; #2 wider customer page ¬horizontal scroll}

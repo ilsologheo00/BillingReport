@@ -105,6 +105,7 @@ class LiveIonProvider:
             term_start=_parse_date(raw.get("subscriptionStartDate")),
             term_end=_parse_date(raw.get("subscriptionEndDate")),
             billing_period=raw.get("subscriptionBillingCycle"),
+            billing_term=raw.get("subscriptionBillingTerm"),
         )
 
     # -- token handling --------------------------------------------------

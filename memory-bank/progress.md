@@ -3,7 +3,7 @@
 [ACTIVE]
 @feature::02-subscription-term{plan tasks/02-subscription-term/plan.md, 6 blocks, cvm run-2612181200}
 ✓01-app-version{APP_VERSION 1.0.0 app/version.py+FastAPI version+/api/health version+startup log+package.json 1.0.0+CHANGELOG+README Release; tests/test_health.py 5}
-?02-ion-billing-term
+✓02-ion-billing-term{IonLicenseLineDTO.billing_term ← subscriptionBillingTerm; mock P1M|P12M|P36M; tests/test_ion_providers.py 3}
 ?03-store-billing-term
 ?04-api-billing-term
 ?05-billing-labels

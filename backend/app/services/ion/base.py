@@ -21,6 +21,7 @@ class IonLicenseLineDTO(BaseModel):
     term_start: Optional[date] = None
     term_end: Optional[date] = None
     billing_period: Optional[str] = None
+    billing_term: Optional[str] = None  # ISO-8601 commitment duration as ION gives it ("P1M", "P12M", ...)
 
 
 class IonApiError(Exception):
