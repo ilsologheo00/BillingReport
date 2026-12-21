@@ -8,6 +8,10 @@ export interface SyncLog {
   error_message: string | null;
 }
 
+export interface LastSuccessfulSync {
+  last_success_at: string | null;
+}
+
 export interface NinjaSyncLog {
   id: number;
   started_at: string;

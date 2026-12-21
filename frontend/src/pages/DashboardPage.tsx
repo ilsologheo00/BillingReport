@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCustomers, getReportSummary } from "../api/customers";
 import { AppShell } from "../components/AppShell";
+import { SyncAllControl } from "../components/SyncAllControl";
 import { MoneyCell, formatMoney } from "../components/MoneyCell";
 import { BytesCell } from "../components/BytesCell";
 import { MailboxCoverageCell } from "../components/MailboxCoverageCell";
@@ -40,7 +41,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     void refresh();
-    // Re-fetch whenever a sync completes anywhere in the app (buttons live in the sidebar now, not on this page).
+    // Re-fetch whenever a sync completes anywhere in the app: the sidebar buttons or "sync all" in the header.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
@@ -77,6 +78,7 @@ export function DashboardPage() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
+            <SyncAllControl />
           </div>
 
           <div className="dash-band-heading">

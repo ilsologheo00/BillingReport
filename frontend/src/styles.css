@@ -986,6 +986,117 @@ button:disabled {
   font-size: 0.88rem;
 }
 
+/* "Sync all": the search and this control sit together on the right of the band. The pop-up floats under
+   the button on the page's own surface, so it reads in light and dark mode; its tone is a coloured edge. */
+.dash-band-top .dash-search-label {
+  margin-left: auto;
+}
+
+.sync-all {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.sync-all-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(238, 242, 248, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.sync-all-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.sync-all-button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.sync-all-button .spin {
+  animation: sync-spin 0.9s linear infinite;
+}
+
+.sync-all-last {
+  min-height: 1em;
+  font-size: 0.72rem;
+  color: rgba(238, 242, 248, 0.64);
+}
+
+.sync-all-notice {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 360px;
+  min-width: 240px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sync-all-notice-success {
+  border-left-color: var(--positive);
+}
+
+.sync-all-notice-error {
+  border-left-color: var(--negative);
+}
+
+.sync-all-notice-success strong {
+  color: var(--positive);
+}
+
+.sync-all-notice-error strong {
+  color: var(--negative);
+}
+
+.sync-all-notice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sync-all-notice-close {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sync-all-notice-close:hover {
+  color: var(--text);
+}
+
+.sync-all-notice-lines {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+}
+
 .dash-search::placeholder {
   color: rgba(238, 242, 248, 0.5);
 }
@@ -1143,6 +1254,17 @@ button:disabled {
 
   .dash-search {
     width: 100%;
+  }
+
+  .sync-all {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .sync-all-notice {
+    left: 0;
+    right: auto;
+    max-width: 100%;
   }
 
   .dash-charts {

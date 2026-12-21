@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { getSyncStatus, triggerSync } from "../api/sync";
+import { getLastSuccessfulSync, getSyncStatus, triggerSync } from "../api/sync";
 import { getNinjaOneSyncStatus, triggerNinjaOneSync } from "../api/ninjaone";
 import { getAcronisSyncStatus, triggerAcronisSync } from "../api/acronis";
 import { getSentinelOneSyncStatus, triggerSentinelOneSync } from "../api/sentinelone";
 import { useLanguage } from "../i18n/LanguageContext";
-import { runServiceSync, type SyncOutcome } from "./syncAll";
+import { runInSequence, runServiceSync, summarizeSyncAll, type SyncAllResult, type SyncOutcome } from "./syncAll";
+import type { LastSuccessState } from "./syncAllView";
 import type { AcronisSyncLog, NinjaSyncLog, SentinelOneSyncLog, SyncLog } from "../api/types";
 
 interface SyncSlice<T> {
@@ -23,6 +24,11 @@ interface SyncContextValue {
   sentinelone: SyncSlice<SentinelOneSyncLog>;
   /** Bumped after every successful sync, so pages can watch it to know when to refetch their own data. */
   version: number;
+  /** Runs every service one after another, without stopping at a failure, and resolves what happened. */
+  syncAll: () => Promise<SyncAllResult>;
+  syncingAll: boolean;
+  /** The latest successful sync of any service, reread after every successful sync. */
+  lastSuccess: LastSuccessState;
 }
 
 const SyncContext = createContext<SyncContextValue | undefined>(undefined);
@@ -73,9 +79,29 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const acronis = useSyncSlice(getAcronisSyncStatus, triggerAcronisSync, bump);
   const sentinelone = useSyncSlice(getSentinelOneSyncStatus, triggerSentinelOneSync, bump);
 
+  const [syncingAll, setSyncingAll] = useState(false);
+  const [lastSuccess, setLastSuccess] = useState<LastSuccessState>({ kind: "loading" });
+
+  useEffect(() => {
+    getLastSuccessfulSync()
+      .then((body) => setLastSuccess({ kind: "loaded", at: body.last_success_at }))
+      .catch(() => setLastSuccess({ kind: "unavailable" }));
+  }, [version]);
+
+  const { run: runIon } = ion;
+  const { run: runNinjaOne } = ninjaone;
+  const { run: runAcronis } = acronis;
+  const { run: runSentinelOne } = sentinelone;
+  const syncAll = useCallback(async (): Promise<SyncAllResult> => {
+    setSyncingAll(true);
+    const outcomes = await runInSequence({ ion: runIon, ninjaone: runNinjaOne, acronis: runAcronis, sentinelone: runSentinelOne });
+    setSyncingAll(false);
+    return summarizeSyncAll(outcomes);
+  }, [runIon, runNinjaOne, runAcronis, runSentinelOne]);
+
   const value = useMemo<SyncContextValue>(
-    () => ({ ion, ninjaone, acronis, sentinelone, version }),
-    [ion, ninjaone, acronis, sentinelone, version]
+    () => ({ ion, ninjaone, acronis, sentinelone, version, syncAll, syncingAll, lastSuccess }),
+    [ion, ninjaone, acronis, sentinelone, version, syncAll, syncingAll, lastSuccess]
   );
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

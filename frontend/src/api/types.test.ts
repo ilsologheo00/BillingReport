@@ -2,7 +2,8 @@
 // Vitest's node environment. These expectations are checked by the compiler in `npm run check`.
 import { describe, expectTypeOf, test } from "vitest";
 import type { getHealth } from "./health";
-import type { Health, LicenseLine } from "./types";
+import type { getLastSuccessfulSync } from "./sync";
+import type { Health, LastSuccessfulSync, LicenseLine } from "./types";
 
 describe("API types", () => {
   test("a license line carries its billing term as an optional string", () => {
@@ -15,5 +16,13 @@ describe("API types", () => {
 
   test("getHealth returns the health answer", () => {
     expectTypeOf<ReturnType<typeof getHealth>>().toEqualTypeOf<Promise<Health>>();
+  });
+
+  test("the last successful sync answer carries last_success_at as an optional string", () => {
+    expectTypeOf<LastSuccessfulSync>().toEqualTypeOf<{ last_success_at: string | null }>();
+  });
+
+  test("getLastSuccessfulSync returns the last successful sync answer", () => {
+    expectTypeOf<ReturnType<typeof getLastSuccessfulSync>>().toEqualTypeOf<Promise<LastSuccessfulSync>>();
   });
 });
