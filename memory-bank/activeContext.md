@@ -1,7 +1,7 @@
 §MBEL:5.0
 
 [STATE]
-@state::PLAN
+@state::DEVELOP
 @feature::03-sync-all{←ui-ticket #4: Sync-all button in dashboard header+latest sync time+failed service red in sidebar+notification}
 @branch::feature/03-sync-all
 @plan::tasks/03-sync-all/plan.md{tddab, 5 blocks, reviewed ✓}

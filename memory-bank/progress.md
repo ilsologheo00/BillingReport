@@ -1,7 +1,12 @@
 §MBEL:5.0
 
 [ACTIVE]
-@none
+@feature::03-sync-all{plan tasks/03-sync-all/plan.md, run-2612211500}
+>01-latest-successful-sync-query ✓{services/sync_status_service.py latest_successful_sync_at → aware UTC|None; tests/db_helpers.py add_sync_log}
+?02-last-success-endpoint
+?03-sync-outcome-logic
+?04-sidebar-failed-red
+?05-sync-all-control
 
 [BLOCKERS]
 !Deploy v1.0.0::server must run python -m app.scripts.migrate_billing_term_column in backend container{after pull; else customer detail fails on missing column}
