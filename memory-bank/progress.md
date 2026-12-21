@@ -7,7 +7,7 @@
 >03-sync-outcome-logic ✓{frontend/src/sync/syncAll.ts: SYNC_SERVICES+labelOf+SyncOutcome+runServiceSync{reread status on failure}+runInSequence{sequential}+summarizeSyncAll}
 >04-sidebar-failed-red ✓{useSyncSlice→runServiceSync+run():Promise<SyncOutcome>; components/syncItemStatus.ts replaces statusDot; .sidebar-sync-link-failed red; labels←labelOf}
 >05-sync-all-control ✓{components/SyncAllControl.tsx in dash-band-top; sync/syncAllView.ts noticeOf+lastSuccessText+LastSuccessState; SyncContext syncAll+syncingAll+lastSuccess; api getLastSuccessfulSync; i18n syncAll.* en+it}
-?VisualCheck{user in browser before /dev:j-close: button, pop-ups green+red, sidebar red}
+>VisualCheck ✓{user, 2026-12-21; ui-ticket #5 alignment fixed a7c333e; #4 #5 resolved}
 
 [BLOCKERS]
 !Deploy v1.0.0::server must run python -m app.scripts.migrate_billing_term_column in backend container{after pull; else customer detail fails on missing column}
