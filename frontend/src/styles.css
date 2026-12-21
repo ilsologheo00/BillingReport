@@ -953,6 +953,8 @@ button:disabled {
 }
 
 .dash-band-top {
+  /* The search box and the "sync all" button share one height, so they line up. */
+  --dash-control-height: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -976,8 +978,10 @@ button:disabled {
 }
 
 .dash-search {
+  box-sizing: border-box;
   width: 220px;
-  padding: 7px 12px;
+  height: var(--dash-control-height);
+  padding: 0 12px;
   border-radius: 6px;
   border: 1px solid rgba(238, 242, 248, 0.28);
   background: rgba(255, 255, 255, 0.08);
@@ -992,19 +996,20 @@ button:disabled {
   margin-left: auto;
 }
 
+/* Only the button takes part in the row's vertical centring, so it lines up with the search box;
+   the date line hangs below it, out of the flow. */
 .sync-all {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
 }
 
 .sync-all-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
+  box-sizing: border-box;
+  height: var(--dash-control-height);
+  padding: 0 14px;
   border-radius: 6px;
   border: 1px solid rgba(238, 242, 248, 0.28);
   background: rgba(255, 255, 255, 0.08);
@@ -1026,19 +1031,27 @@ button:disabled {
   opacity: 0.75;
 }
 
+.sync-all-button svg {
+  width: 15px;
+  height: 15px;
+}
+
 .sync-all-button .spin {
   animation: sync-spin 0.9s linear infinite;
 }
 
 .sync-all-last {
-  min-height: 1em;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  white-space: nowrap;
   font-size: 0.72rem;
   color: rgba(238, 242, 248, 0.64);
 }
 
 .sync-all-notice {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 26px);
   right: 0;
   z-index: 20;
   width: max-content;
@@ -1257,13 +1270,17 @@ button:disabled {
   }
 
   .sync-all {
-    align-items: flex-start;
     width: 100%;
+    margin-bottom: 18px;
   }
 
+  .sync-all-last,
   .sync-all-notice {
     left: 0;
     right: auto;
+  }
+
+  .sync-all-notice {
     max-width: 100%;
   }
 
