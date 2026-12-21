@@ -1,16 +1,12 @@
 §MBEL:5.0
 
 [STATE]
-@state::CLOSE
-@feature::03-sync-all{←ui-ticket #4: Sync-all button in dashboard header+latest sync time+failed service red in sidebar+notification}
-@branch::feature/03-sync-all
-@plan::tasks/03-sync-all/plan.md{tddab, 5 blocks, reviewed ✓}
+@state::IDLE
 
 [RECENT]
->closed::feature/02-subscription-term{2026-12-18, merged main, tag v1.0.0, pushed origin+company; ui-ticket #1 #2 #3 resolved}✓
-@release::v1.0.0{subscription term column+Fatturazione labels+wide customer page+version in /api/health and sidebar}
-@gate::@gate-final ✓{2026-12-18; pytest 35+vitest 23+pip-audit+build}
->closed::bugfix/01-problemi-di-gate{2026-12-10, merged main e73597a}✓
+>closed::feature/03-sync-all{2026-12-21, merged main, tag v1.1.0, pushed origin+company; ui-ticket #4 #5 resolved}✓
+@release::v1.1.0{Sync-all button in dashboard header+latest successful sync time+green/red pop-ups+failed service red in sidebar; GET /api/sync/last-success; no migration}
+@gate::@gate-final ✓{2026-12-21; pytest 44+vitest 53+pip-audit+build}
 @config::.00-secrets/backend.env{git-crypt; backend/.env gone}
 @models::SQLAlchemy 2.0 typed{Mapped[]+mapped_column; ¬Column style}
 @deps::backend/requirements.lock pinned{regen: uv pip compile requirements.txt --universal --python-version 3.12 -o requirements.lock}

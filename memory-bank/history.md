@@ -62,3 +62,19 @@ Tests::(cd backend && uv run pytest -x tests){16 tests ✓}; frontend¬tests{Vit
 [FOCUS]
 @gate::@gate-final ✓{ruff+mypy+tsc+eslint+shellcheck+ast-grep+pytest 22+pip-audit+build}
 @none
+
+## 2026-12-21 — 03-sync-all
+@feature::03-sync-all{←ui-ticket #4: Sync-all button in dashboard header+latest sync time+failed service red in sidebar+notification}
+@branch::feature/03-sync-all
+@plan::tasks/03-sync-all/plan.md{tddab, 5 blocks, reviewed ✓}
+>closed::feature/02-subscription-term{2026-12-18, merged main, tag v1.0.0, pushed origin+company; ui-ticket #1 #2 #3 resolved}✓
+@release::v1.0.0{subscription term column+Fatturazione labels+wide customer page+version in /api/health and sidebar}
+@gate::@gate-final ✓{2026-12-18; pytest 35+vitest 23+pip-audit+build}
+>closed::bugfix/01-problemi-di-gate{2026-12-10, merged main e73597a}✓
+@feature::03-sync-all{plan tasks/03-sync-all/plan.md, run-2612211500}
+>01-latest-successful-sync-query ✓{services/sync_status_service.py latest_successful_sync_at → aware UTC|None; tests/db_helpers.py add_sync_log}
+>02-last-success-endpoint ✓{GET /api/sync/last-success → LastSuccessfulSyncResponse{last_success_at aware UTC|null}; routers/sync.py}
+>03-sync-outcome-logic ✓{frontend/src/sync/syncAll.ts: SYNC_SERVICES+labelOf+SyncOutcome+runServiceSync{reread status on failure}+runInSequence{sequential}+summarizeSyncAll}
+>04-sidebar-failed-red ✓{useSyncSlice→runServiceSync+run():Promise<SyncOutcome>; components/syncItemStatus.ts replaces statusDot; .sidebar-sync-link-failed red; labels←labelOf}
+>05-sync-all-control ✓{components/SyncAllControl.tsx in dash-band-top; sync/syncAllView.ts noticeOf+lastSuccessText+LastSuccessState; SyncContext syncAll+syncingAll+lastSuccess; api getLastSuccessfulSync; i18n syncAll.* en+it}
+>VisualCheck ✓{user, 2026-12-21; ui-ticket #5 alignment fixed a7c333e; #4 #5 resolved}

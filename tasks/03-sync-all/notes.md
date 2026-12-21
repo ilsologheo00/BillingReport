@@ -152,8 +152,8 @@ backend was searched with grep. That fallback is declared and the backend result
 - [x] Inventory done
 - [x] Organization approved
 - [x] Plan reviewed
-- [ ] Development done (/dev:j-cvm-exec-plan)
-- [ ] Closed (/dev:j-close)
+- [x] Development done (/dev:j-cvm-exec-plan)
+- [x] Closed (/dev:j-close)
 
 ## TDDAB Rules Applied
 1. **Bottom-up by layer**: backend service (query on the real DB) → endpoint (API test through
