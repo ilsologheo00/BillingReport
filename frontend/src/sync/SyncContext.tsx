@@ -4,12 +4,15 @@ import { getNinjaOneSyncStatus, triggerNinjaOneSync } from "../api/ninjaone";
 import { getAcronisSyncStatus, triggerAcronisSync } from "../api/acronis";
 import { getSentinelOneSyncStatus, triggerSentinelOneSync } from "../api/sentinelone";
 import { useLanguage } from "../i18n/LanguageContext";
+import { runServiceSync, type SyncOutcome } from "./syncAll";
 import type { AcronisSyncLog, NinjaSyncLog, SentinelOneSyncLog, SyncLog } from "../api/types";
 
 interface SyncSlice<T> {
   lastSync: T | null;
   syncing: boolean;
   error: string | null;
+  /** Runs the sync and resolves its outcome; the slice's state follows it. */
+  run: () => Promise<SyncOutcome>;
   sync: () => void;
 }
 
@@ -41,26 +44,24 @@ function useSyncSlice<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const runSync = useCallback(async () => {
+  const run = useCallback(async (): Promise<SyncOutcome> => {
     setSyncing(true);
     setError(null);
-    try {
-      const log = await trigger();
-      setLastSync(log);
-      onSynced();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("sync.failed"));
-    } finally {
-      setSyncing(false);
-    }
+    // A failed sync comes back with the failed log reread from the status, so the sidebar turns red at once.
+    const { outcome, log } = await runServiceSync(trigger, getStatus, t("sync.failed"));
+    if (log !== null) setLastSync(log);
+    if (outcome.ok) onSynced();
+    else setError(outcome.error);
+    setSyncing(false);
+    return outcome;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   const sync = useCallback(() => {
-    void runSync();
-  }, [runSync]);
+    void run();
+  }, [run]);
 
-  return { lastSync, syncing, error, sync };
+  return { lastSync, syncing, error, run, sync };
 }
 
 export function SyncProvider({ children }: { children: ReactNode }) {

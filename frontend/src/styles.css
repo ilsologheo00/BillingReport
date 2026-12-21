@@ -277,6 +277,12 @@ a {
   font-weight: 600;
 }
 
+/* A service whose last sync failed stays red (text, icon and dot) until a sync of it succeeds. */
+.sidebar-sync-link-failed,
+.sidebar-sync-link-failed:hover {
+  color: var(--negative);
+}
+
 .app-content {
   flex: 1;
   min-width: 0;

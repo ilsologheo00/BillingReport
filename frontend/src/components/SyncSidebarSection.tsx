@@ -1,14 +1,9 @@
 import { useSync } from "../sync/SyncContext";
+import { labelOf } from "../sync/syncAll";
 import { useLanguage } from "../i18n/LanguageContext";
 import { RefreshIcon } from "./icons";
+import { syncItemStatus } from "./syncItemStatus";
 import type { AcronisSyncLog, NinjaSyncLog, SentinelOneSyncLog, SyncLog } from "../api/types";
-
-function statusDot(lastSync: { status: string } | null): "none" | "success" | "failed" | "running" {
-  if (lastSync === null) return "none";
-  if (lastSync.status === "success") return "success";
-  if (lastSync.status === "failed") return "failed";
-  return "running";
-}
 
 function SyncItem({
   label,
@@ -23,11 +18,13 @@ function SyncItem({
   tooltip: string;
   onClick: () => void;
 }) {
+  const status = syncItemStatus(lastSync, syncing);
+  const failedClass = status === "failed" ? " sidebar-sync-link-failed" : "";
   return (
-    <button className="sidebar-link sidebar-sync-link" onClick={onClick} disabled={syncing} title={tooltip}>
+    <button className={`sidebar-link sidebar-sync-link${failedClass}`} onClick={onClick} disabled={syncing} title={tooltip}>
       <RefreshIcon className={syncing ? "spin" : undefined} />
       {label}
-      <span className={`sync-dot sync-dot-${syncing ? "running" : statusDot(lastSync)}`} />
+      <span className={`sync-dot sync-dot-${status}`} />
     </button>
   );
 }
@@ -61,23 +58,23 @@ export function SyncSidebarSection() {
   return (
     <div className="sidebar-section">
       <p className="sidebar-section-label">{t("nav.sync")}</p>
-      <SyncItem label="ION" syncing={ion.syncing} lastSync={ion.lastSync} tooltip={tooltipFor(ion.lastSync)} onClick={ion.sync} />
+      <SyncItem label={labelOf("ion")} syncing={ion.syncing} lastSync={ion.lastSync} tooltip={tooltipFor(ion.lastSync)} onClick={ion.sync} />
       <SyncItem
-        label="NinjaOne"
+        label={labelOf("ninjaone")}
         syncing={ninjaone.syncing}
         lastSync={ninjaone.lastSync}
         tooltip={tooltipForMatch(ninjaone.lastSync, ninjaone.lastSync?.orgs_matched ?? 0, ninjaone.lastSync?.orgs_unmatched ?? 0)}
         onClick={ninjaone.sync}
       />
       <SyncItem
-        label="Acronis"
+        label={labelOf("acronis")}
         syncing={acronis.syncing}
         lastSync={acronis.lastSync}
         tooltip={tooltipForMatch(acronis.lastSync, acronis.lastSync?.tenants_matched ?? 0, acronis.lastSync?.tenants_unmatched ?? 0)}
         onClick={acronis.sync}
       />
       <SyncItem
-        label="SentinelOne"
+        label={labelOf("sentinelone")}
         syncing={sentinelone.syncing}
         lastSync={sentinelone.lastSync}
         tooltip={tooltipForMatch(sentinelone.lastSync, sentinelone.lastSync?.sites_matched ?? 0, sentinelone.lastSync?.sites_unmatched ?? 0)}
