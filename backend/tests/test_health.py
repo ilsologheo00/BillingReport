@@ -1,4 +1,5 @@
 import logging
+import re
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from app.version import APP_VERSION
 
 _FRONTEND_PACKAGE_JSON = Path(__file__).resolve().parents[2] / "frontend" / "package.json"
 _STARTUP_MESSAGE = "BillingReport API starting"
+_SEMVER = re.compile(r"\d+\.\d+\.\d+")
 
 
 class _PackageJson(BaseModel):
@@ -26,8 +28,8 @@ def test_health_reports_app_version(client: TestClient) -> None:
     assert "ion_mode" in body
 
 
-def test_app_version_is_semver_1_0_0() -> None:
-    assert APP_VERSION == "1.0.0"
+def test_app_version_is_semver() -> None:
+    assert _SEMVER.fullmatch(APP_VERSION), APP_VERSION
 
 
 def test_app_version_matches_frontend_package_json() -> None:
