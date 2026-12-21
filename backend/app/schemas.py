@@ -20,6 +20,10 @@ class SyncLogResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class LastSuccessfulSyncResponse(BaseModel):
+    last_success_at: datetime | None
+
+
 class NinjaSyncLogResponse(BaseModel):
     id: int
     started_at: datetime
