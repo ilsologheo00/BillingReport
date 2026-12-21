@@ -4,7 +4,7 @@
 @feature::03-sync-all{plan tasks/03-sync-all/plan.md, run-2612211500}
 >01-latest-successful-sync-query ✓{services/sync_status_service.py latest_successful_sync_at → aware UTC|None; tests/db_helpers.py add_sync_log}
 >02-last-success-endpoint ✓{GET /api/sync/last-success → LastSuccessfulSyncResponse{last_success_at aware UTC|null}; routers/sync.py}
-?03-sync-outcome-logic
+>03-sync-outcome-logic ✓{frontend/src/sync/syncAll.ts: SYNC_SERVICES+labelOf+SyncOutcome+runServiceSync{reread status on failure}+runInSequence{sequential}+summarizeSyncAll}
 ?04-sidebar-failed-red
 ?05-sync-all-control
 
