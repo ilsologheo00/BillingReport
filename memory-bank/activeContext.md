@@ -1,7 +1,10 @@
 §MBEL:5.0
 
 [STATE]
-@state::IDLE
+@state::PLAN
+@feature::03-sync-all{←ui-ticket #4: Sync-all button in dashboard header+latest sync time+failed service red in sidebar+notification}
+@branch::feature/03-sync-all
+@plan::tasks/03-sync-all/plan.md{tddab, 5 blocks, reviewed ✓}
 
 [RECENT]
 >closed::feature/02-subscription-term{2026-12-18, merged main, tag v1.0.0, pushed origin+company; ui-ticket #1 #2 #3 resolved}✓
