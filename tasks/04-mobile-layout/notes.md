@@ -134,8 +134,8 @@ no new data.
 - [x] Inventory done
 - [x] Organization approved
 - [x] Plan reviewed
-- [ ] Development done (/dev:j-cvm-exec-plan)
-- [ ] Closed (/dev:j-close)
+- [x] Development done (/dev:j-cvm-exec-plan)
+- [x] Closed (/dev:j-close)
 
 ## TDDAB Rules Applied
 1. **Bottom-up**: first the shared data (`CUSTOMER_COLUMNS`, with the table rewritten on top of it

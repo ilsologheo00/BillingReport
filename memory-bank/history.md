@@ -78,3 +78,15 @@ Tests::(cd backend && uv run pytest -x tests){16 tests ✓}; frontend¬tests{Vit
 >04-sidebar-failed-red ✓{useSyncSlice→runServiceSync+run():Promise<SyncOutcome>; components/syncItemStatus.ts replaces statusDot; .sidebar-sync-link-failed red; labels←labelOf}
 >05-sync-all-control ✓{components/SyncAllControl.tsx in dash-band-top; sync/syncAllView.ts noticeOf+lastSuccessText+LastSuccessState; SyncContext syncAll+syncingAll+lastSuccess; api getLastSuccessfulSync; i18n syncAll.* en+it}
 >VisualCheck ✓{user, 2026-12-21; ui-ticket #5 alignment fixed a7c333e; #4 #5 resolved}
+
+## 2026-12-28 — 04-mobile-layout
+@feature::04-mobile-layout{←ui-ticket #6 #7 #8: compact sync in sidebar+lang/theme/sign-out beside brand+customer list as accordion on mobile}
+@branch::feature/04-mobile-layout
+@plan::tasks/04-mobile-layout/plan.md{tddab, 2 blocks, reviewed ✓}
+>closed::feature/03-sync-all{2026-12-21, merged main, tag v1.1.0, pushed origin+company; ui-ticket #4 #5 resolved}✓
+@release::v1.1.0{Sync-all button in dashboard header+latest successful sync time+green/red pop-ups+failed service red in sidebar; GET /api/sync/last-success; no migration}
+@gate::@gate-final ✓{2026-12-21; pytest 44+vitest 53+pip-audit+build}
+@feature::04-mobile-layout{plan tasks/04-mobile-layout/plan.md, run-2612281600}
+>01-customer-columns ✓{components/customerColumns.tsx CUSTOMER_COLUMNS (10 fields after name); DashboardPage table built from it}
+>02-mobile-layout ✓{components/CustomerAccordion.tsx+accordionState.ts nextOpenId; DashboardPage accordion under 600px, table .dash-ledger-scroll hidden; AppShell footer text in .sidebar-link-text (sr-only under 760px); sidebar rows brand+icons/nav/sync compact; i18n dashboard.table.openDetail}
+>VisualCheck ✓{user, 2026-12-28; ui-ticket #6 #7 #8 resolved}
