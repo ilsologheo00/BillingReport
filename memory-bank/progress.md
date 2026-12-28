@@ -1,7 +1,9 @@
 §MBEL:5.0
 
 [ACTIVE]
-@none
+@feature::04-mobile-layout{plan tasks/04-mobile-layout/plan.md, run-2612281600}
+>01-customer-columns ✓{components/customerColumns.tsx CUSTOMER_COLUMNS (10 fields after name); DashboardPage table built from it}
+?02-mobile-layout
 
 [BLOCKERS]
 !Deploy v1.0.0::server must run python -m app.scripts.migrate_billing_term_column in backend container{after pull; else customer detail fails on missing column}

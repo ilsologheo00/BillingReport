@@ -4,16 +4,14 @@ import { getCustomers, getReportSummary } from "../api/customers";
 import { AppShell } from "../components/AppShell";
 import { SyncAllControl } from "../components/SyncAllControl";
 import { MoneyCell, formatMoney } from "../components/MoneyCell";
-import { BytesCell } from "../components/BytesCell";
-import { MailboxCoverageCell } from "../components/MailboxCoverageCell";
-import { MachineBreakdownCell } from "../components/MachineBreakdownCell";
+import { CUSTOMER_COLUMNS } from "../components/customerColumns";
 import { MarginBadge } from "../components/MarginBadge";
 import { HorizontalBarChart } from "../components/BarChart";
 import { CoverageMeter } from "../components/CoverageMeter";
 import { SkeletonStatBar, SkeletonTable } from "../components/Skeleton";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useSync } from "../sync/SyncContext";
-import { CloudIcon, DeviceIcon, ShieldIcon, SmartphoneIcon } from "../components/icons";
+import { ShieldIcon } from "../components/icons";
 import type { CustomerSummary, ReportSummary } from "../api/types";
 
 export function DashboardPage() {
@@ -147,16 +145,19 @@ export function DashboardPage() {
               <thead>
                 <tr>
                   <th>{t("dashboard.table.customer")}</th>
-                  <th className="num">{t("dashboard.table.lines")}</th>
-                  <th className="num">{t("common.totalCost")}</th>
-                  <th className="num">{t("common.totalPrice")}</th>
-                  <th className="num">{t("common.margin")}</th>
-                  <th className="num"><DeviceIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("dashboard.table.devices")}</th>
-                  <th className="num"><SmartphoneIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.mobileDevices")}</th>
-                  <th className="num"><ShieldIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.sentinelone")}</th>
-                  <th className="num"><CloudIcon width={13} height={13} style={{ verticalAlign: "-2px" }} /> {t("common.backupUsedTotal")}</th>
-                  <th>{t("dashboard.table.machines")}</th>
-                  <th className="num">{t("common.mailboxes")}</th>
+                  {CUSTOMER_COLUMNS.map((column) => {
+                    const Icon = column.icon;
+                    return (
+                      <th key={column.key} className={column.numeric ? "num" : undefined}>
+                        {Icon && (
+                          <>
+                            <Icon width={13} height={13} style={{ verticalAlign: "-2px" }} />{" "}
+                          </>
+                        )}
+                        {t(column.labelKey)}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -167,39 +168,16 @@ export function DashboardPage() {
                         {c.name}
                       </Link>
                     </td>
-                    <td className="num" data-label={t("dashboard.table.lines")}>{c.line_count}</td>
-                    <td className="num" data-label={t("common.totalCost")}><MoneyCell value={c.total_cost} /></td>
-                    <td className="num" data-label={t("common.totalPrice")}><MoneyCell value={c.total_price} /></td>
-                    <td className="num" data-label={t("common.margin")}>
-                      <MarginBadge margin={c.total_margin} marginPct={c.margin_pct} />
-                    </td>
-                    <td className="num" data-label={t("dashboard.table.devices")}>{c.device_count ?? "—"}</td>
-                    <td className="num" data-label={t("common.mobileDevices")}>{c.mobile_count ?? "—"}</td>
-                    <td className="num" data-label={t("common.sentinelone")}>{c.sentinelone_count ?? "—"}</td>
-                    <td className="num" data-label={t("common.backupUsedTotal")}>
-                      {c.backup_used_bytes !== null ? (
-                        <>
-                          <BytesCell value={c.backup_used_bytes} /> / <BytesCell value={c.backup_total_bytes} />
-                        </>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td data-label={t("dashboard.table.machines")}>
-                      <MachineBreakdownCell
-                        serverCount={c.backup_server_count}
-                        workstationCount={c.backup_workstation_count}
-                        vmCount={c.backup_vm_count}
-                      />
-                    </td>
-                    <td className="num" data-label={t("common.mailboxes")}>
-                      <MailboxCoverageCell backedUp={c.backup_mailboxes_count} />
-                    </td>
+                    {CUSTOMER_COLUMNS.map((column) => (
+                      <td key={column.key} className={column.numeric ? "num" : undefined} data-label={t(column.labelKey)}>
+                        {column.render(c)}
+                      </td>
+                    ))}
                   </tr>
                 ))}
                 {filteredCustomers.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="empty-row">
+                    <td colSpan={CUSTOMER_COLUMNS.length + 1} className="empty-row">
                       {customers.length === 0 ? t("dashboard.table.empty") : t("dashboard.table.noMatches")}
                     </td>
                   </tr>
