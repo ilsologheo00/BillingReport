@@ -47,15 +47,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-footer">
           <button className="sidebar-link" onClick={toggleLang}>
             <GlobeIcon />
-            {t("nav.language")}
+            <span className="sidebar-link-text">{t("nav.language")}</span>
           </button>
           <button className="sidebar-link" onClick={toggle}>
             {theme === "light" ? <MoonIcon /> : <SunIcon />}
-            {theme === "light" ? t("nav.darkMode") : t("nav.lightMode")}
+            <span className="sidebar-link-text">{theme === "light" ? t("nav.darkMode") : t("nav.lightMode")}</span>
           </button>
           <button className="sidebar-link" onClick={() => void signOut()}>
             <SignOutIcon />
-            {t("nav.signOut")}
+            <span className="sidebar-link-text">{t("nav.signOut")}</span>
           </button>
         </div>
       </aside>

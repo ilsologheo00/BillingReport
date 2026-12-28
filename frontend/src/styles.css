@@ -306,6 +306,74 @@ a {
     border-top: none;
     padding-top: 0;
   }
+
+  /* Row 1: the brand, with language / theme / sign-out as icons on its right. Their text stays as the
+     buttons' accessible name, hidden from view like .sr-only. */
+  .sidebar-brand {
+    order: 0;
+    flex: 1;
+    padding-bottom: 6px;
+  }
+  .sidebar-footer {
+    order: 1;
+    margin-left: auto;
+  }
+  .sidebar-footer .sidebar-link {
+    width: auto;
+    padding: 8px;
+  }
+  .sidebar-footer .sidebar-link-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    padding: 0;
+    margin: -1px;
+  }
+
+  /* Row 2: the navigation. Row 3: the four syncs side by side instead of stacked. */
+  .sidebar-nav {
+    order: 2;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .sidebar-section {
+    order: 3;
+    flex-basis: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  .sidebar-section-label {
+    flex-basis: 100%;
+    padding-bottom: 2px;
+  }
+  .sidebar-section .sidebar-sync-link {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-section .error-text {
+    flex-basis: 100%;
+  }
+}
+
+/* The mobile customer list replaces the dashboard table only under 600px. */
+.customer-accordion {
+  display: none;
 }
 
 /* -- Page ---------------------------------------------------------------- */
@@ -1478,6 +1546,123 @@ button:disabled {
   table.data-table td select,
   table.data-table .price-cell input {
     width: 100%;
+  }
+
+  /* Dashboard customers: an accordion list instead of the table. A row shows the name and the
+     margin; tapping it opens, one at a time, a panel with the other fields. The panel's height
+     animates through grid rows (0fr -> 1fr); while closed it is visibility: hidden, so its content
+     is out of the tab order and away from screen readers. */
+  .dash-ledger-scroll {
+    display: none;
+  }
+
+  .customer-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  p.customer-accordion {
+    display: block;
+  }
+
+  .customer-accordion-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .customer-accordion-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .customer-accordion-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .customer-accordion-row::after {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: rotate(45deg);
+    transition: transform 220ms ease;
+  }
+
+  .is-open .customer-accordion-row::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+
+  .customer-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 220ms ease, visibility 220ms;
+  }
+
+  .is-open .customer-accordion-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .customer-accordion-panel-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .customer-accordion-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    margin: 0;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .customer-accordion-fields dt {
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .customer-accordion-fields dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .customer-accordion-detail {
+    display: block;
+    padding: 0 14px 14px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
   }
 }
 

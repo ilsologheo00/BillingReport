@@ -5,6 +5,7 @@ import { AppShell } from "../components/AppShell";
 import { SyncAllControl } from "../components/SyncAllControl";
 import { MoneyCell, formatMoney } from "../components/MoneyCell";
 import { CUSTOMER_COLUMNS } from "../components/customerColumns";
+import { CustomerAccordion } from "../components/CustomerAccordion";
 import { MarginBadge } from "../components/MarginBadge";
 import { HorizontalBarChart } from "../components/BarChart";
 import { CoverageMeter } from "../components/CoverageMeter";
@@ -58,6 +59,7 @@ export function DashboardPage() {
   const filteredCustomers = query
     ? customers.filter((c) => c.name.toLowerCase().includes(query))
     : customers;
+  const emptyText = customers.length === 0 ? t("dashboard.table.empty") : t("dashboard.table.noMatches");
 
   return (
     <AppShell>
@@ -140,7 +142,8 @@ export function DashboardPage() {
           {loading ? (
             <SkeletonTable rows={6} cols={11} />
           ) : (
-            <div className="table-scroll reveal">
+            <>
+            <div className="table-scroll dash-ledger-scroll reveal">
             <table className="data-table dash-ledger">
               <thead>
                 <tr>
@@ -178,13 +181,15 @@ export function DashboardPage() {
                 {filteredCustomers.length === 0 && (
                   <tr>
                     <td colSpan={CUSTOMER_COLUMNS.length + 1} className="empty-row">
-                      {customers.length === 0 ? t("dashboard.table.empty") : t("dashboard.table.noMatches")}
+                      {emptyText}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
             </div>
+            <CustomerAccordion customers={filteredCustomers} emptyText={emptyText} />
+            </>
           )}
           </div>
         </div>
