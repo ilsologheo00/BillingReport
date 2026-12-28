@@ -4,7 +4,7 @@
 @feature::04-mobile-layout{plan tasks/04-mobile-layout/plan.md, run-2612281600}
 >01-customer-columns ✓{components/customerColumns.tsx CUSTOMER_COLUMNS (10 fields after name); DashboardPage table built from it}
 >02-mobile-layout ✓{components/CustomerAccordion.tsx+accordionState.ts nextOpenId; DashboardPage accordion under 600px, table .dash-ledger-scroll hidden; AppShell footer text in .sidebar-link-text (sr-only under 760px); sidebar rows brand+icons/nav/sync compact; i18n dashboard.table.openDetail}
-?VisualCheck{user in browser 360-760px before /dev:j-close}
+>VisualCheck ✓{user, 2026-12-28; ui-ticket #6 #7 #8 resolved}
 
 [BLOCKERS]
 !Deploy v1.0.0::server must run python -m app.scripts.migrate_billing_term_column in backend container{after pull; else customer detail fails on missing column}

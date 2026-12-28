@@ -1,7 +1,7 @@
 §MBEL:5.0
 
 [STATE]
-@state::DEVELOP
+@state::CLOSE
 @feature::04-mobile-layout{←ui-ticket #6 #7 #8: compact sync in sidebar+lang/theme/sign-out beside brand+customer list as accordion on mobile}
 @branch::feature/04-mobile-layout
 @plan::tasks/04-mobile-layout/plan.md{tddab, 2 blocks, reviewed ✓}
