@@ -101,7 +101,7 @@ no new data.
      (name + `MarginBadge`, `aria-expanded`, `aria-controls`) plus a panel with the
      `CUSTOMER_COLUMNS` other than the margin and the link `t("dashboard.table.openDetail")` →
      `/customers/:id`.
-   - `frontend/src/components/customerAccordion.ts` (new, pure, tested): `nextOpenId(current:
+   - `frontend/src/components/accordionState.ts` (new, pure, tested; renamed from customerAccordion.ts during DEVELOP: on Windows it clashed in casing with CustomerAccordion.tsx): `nextOpenId(current:
      number | null, clicked: number): number | null`.
    - `frontend/src/components/AppShell.tsx`: the texts of the 3 footer buttons inside
      `span.sidebar-link-text` (on mobile it becomes `.sr-only`, so the accessible name stays). Handlers

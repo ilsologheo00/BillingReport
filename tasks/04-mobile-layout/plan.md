@@ -81,7 +81,7 @@ What it delivers:
 - DRY: a customer's fields are defined once in `CUSTOMER_COLUMNS`, and both the table and the accordion
   read it.
 - SRP: `customerColumns.tsx` defines the fields; `CustomerAccordion` owns open/close; `DashboardPage`
-  owns the data and the search; `customerAccordion.ts` holds the only transition.
+  owns the data and the search; `accordionState.ts` holds the only transition.
 - OCP: a new customer field is one entry in `CUSTOMER_COLUMNS`, and both views show it without being
   edited.
 - LSP: no subtypes in this plan — not applicable.
@@ -216,7 +216,7 @@ State of the files this block starts from:
 - `styles.css`: as in the mission.
 
 Files:
-1. New `frontend/src/components/customerAccordion.ts` (pure, tested): `nextOpenId`.
+1. New `frontend/src/components/accordionState.ts` (pure, tested): `nextOpenId`.
 2. New `frontend/src/components/CustomerAccordion.tsx`:
    - props `{ customers: readonly CustomerSummary[]; emptyText: string }`;
    - state `openId` (`useState<number | null>(null)`);
@@ -267,12 +267,12 @@ Files:
        `table.data-table td::before`) over `dd` (margin 0), padding 0 14px 12px, top border `--border`;
      - `.customer-accordion-detail`: block, padding 0 14px 14px, `--accent`, weight 600.
    The `prefers-reduced-motion` rule already zeroes the transition.
-Test file: `frontend/src/components/customerAccordion.test.ts`.
-Focused run: `(cd frontend && npx vitest run --bail=1 src/components/customerAccordion.test.ts -t "<test>")`.
+Test file: `frontend/src/components/accordionState.test.ts`.
+Focused run: `(cd frontend && npx vitest run --bail=1 src/components/accordionState.test.ts -t "<test>")`.
 </intro>
 
 <red>
-- test: nextOpenId with nothing open opens the clicked customer — fails now: `src/components/customerAccordion.ts` does not exist
+- test: nextOpenId with nothing open opens the clicked customer — fails now: `src/components/accordionState.ts` does not exist
 - test: nextOpenId on the open customer closes it (null) — fails now: the module does not exist
 - test: nextOpenId on another customer while one is open opens only the clicked one — fails now: the module does not exist
 - test: dashboard.table.openDetail is "Open details" in en and "Apri dettaglio" in it — fails now: the key does not exist in `translations.ts`
@@ -280,7 +280,7 @@ Focused run: `(cd frontend && npx vitest run --bail=1 src/components/customerAcc
 
 ### Implementation
 ```ts
-// frontend/src/components/customerAccordion.ts
+// frontend/src/components/accordionState.ts
 /** The customer open after a tap: the tapped one, or none when it was already open. One at a time. */
 export function nextOpenId(current: number | null, clicked: number): number | null;
 // clicked === current ? null : clicked
