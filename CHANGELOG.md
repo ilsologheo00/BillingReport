@@ -3,6 +3,21 @@
 Every release of BillingReport, newest first. Versions follow [SemVer](https://semver.org/); the
 procedure is in the README, section "Release".
 
+## [1.2.0] - 2026-12-28
+
+### Changed
+- Mobile (under 760px): the sidebar is now three compact rows.
+  - The brand, with language, theme and sign-out as icons on its right.
+  - The navigation.
+  - The four sync buttons side by side, each with its status dot (red when the last sync failed),
+    instead of stacked.
+- Mobile (under 600px): the dashboard customers are a list instead of one card per customer with
+  every column. Each row shows the name and the margin. Tapping a row opens, with an animation and one
+  customer at a time, the other fields and an "Open details" link to the customer page.
+
+### Deploy
+- No migration.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added
