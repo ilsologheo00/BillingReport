@@ -1,7 +1,10 @@
 §MBEL:5.0
 
 [STATE]
-@state::IDLE
+@state::PLAN
+@feature::04-mobile-layout{←ui-ticket #6 #7 #8: compact sync in sidebar+lang/theme/sign-out beside brand+customer list as accordion on mobile}
+@branch::feature/04-mobile-layout
+@plan::tasks/04-mobile-layout/plan.md{tddab, 2 blocks, reviewed ✓}
 
 [RECENT]
 >closed::feature/03-sync-all{2026-12-21, merged main, tag v1.1.0, pushed origin+company; ui-ticket #4 #5 resolved}✓
